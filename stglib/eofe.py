@@ -83,7 +83,7 @@ def cdf_to_nc(cdf_filename):
     # calculate corrected altitude (distance to bed/b_range) with adjusted sound speed
     ds = calc_cor_brange(ds)
 
-    # calculate seabed elevation referenced to datum
+    # calculate boundary elevation referenced to datum
     ds = calc_boundary_elev(ds)
 
     ds = utils.create_z(ds)
@@ -108,6 +108,8 @@ def cdf_to_nc(cdf_filename):
     # add attributes to each variable
     ds = attrs.ds_add_attrs(ds)
 
+    ds = fill_amp(ds)
+
     # Call utils
     ds = utils.clip_ds(ds)
     ds = utils.add_min_max(ds)
@@ -115,7 +117,6 @@ def cdf_to_nc(cdf_filename):
     ds = utils.ds_coord_no_fillvalue(ds)
     ds = utils.add_start_stop_time(ds)
     ds = utils.check_time_encoding(ds)
-    ds = utils.add_delta_t(ds)
 
     # Write to .nc file
     print("Writing cleaned/trimmed burst data and averaged burst data to .nc file")
@@ -131,8 +132,14 @@ def cdf_to_nc(cdf_filename):
 
     print("Done writing netCDF file", nc_filename)
 
-    # Average burst and write to -a.nc file
-    ds = average_burst(ds)
+    # Average burst over sample dim and write to -a.nc file
+    ds = utils.ds_mean_count_minf(ds, dim="sample")
+
+    if "brange" in ds:
+        ds["brange"] = ds["brange"].round(3)
+
+    if "boundary_elevation" in ds:
+        ds["boundary_elevation"] = ds["boundary_elevation"].round(3)
 
     # QAQC
     ds = qaqc.call_qaqc(ds)
@@ -416,13 +423,13 @@ def calc_cor_brange(ds):
 
 
 def calc_boundary_elev(ds):
-    # find seabed elevation referenced to datum
+    # find boundary elevation referenced to datum
 
     if "NAVD88_ref" in ds.attrs:
         ds.attrs["geopotential_datum_name"] = "NAVD88"
 
         print(
-            "Calculating seabed elevation on %s datum"
+            "Calculating boundary elevation on %s datum"
             % ds.attrs["geopotential_datum_name"]
         )
 
@@ -442,7 +449,7 @@ def calc_boundary_elev(ds):
 
     elif "height_above_geopotential_datum" in ds.attrs:
         print(
-            "Calculating seabed elevation on %s datum"
+            "Calculating boundary elevation on %s datum"
             % ds.attrs["geopotential_datum_name"]
         )
 
@@ -463,7 +470,7 @@ def calc_boundary_elev(ds):
     else:
         ds.attrs["geopotential_datum_name"] = "LMSL"
         print(
-            "Calculating seabed elevation on %s datum"
+            "Calculating boundary elevation on %s datum"
             % ds.attrs["geopotential_datum_name"]
         )
 
@@ -509,10 +516,10 @@ def calc_boundary_elev(ds):
 
     ds["boundary_elevation"] = ds["boundary_elevation"].round(
         3
-    )  # round seabed_elevation to mm
+    )  # round boundary_elevation to mm
 
     histtext = (
-        "add boundary_elevation using speed of sound corrected brange and ref datum"
+        "Calculated boundary_elevation using speed of sound corrected brange and ref datum"
     )
     ds = utils.insert_history(ds, histtext)
 
@@ -565,21 +572,6 @@ def calc_cor_bin_height(ds):
 
     # round to mm
     ds["cor_bin_height"] = ds["cor_bin_height"].round(3)
-
-    return ds
-
-
-def average_burst(ds):
-    ds = ds.mean(
-        "sample", skipna=True, keep_attrs=True
-    )  # take mean across 'sample' dim
-
-    # round brange and seabed_elevation to 3 decimal places (mm)
-    if "brange" in ds:
-        ds["brange"] = ds["brange"].round(3)
-
-    if "seabed_elevation" in ds:
-        ds["seabed_elevation"] = ds["seabed_elevation"].round(3)
 
     return ds
 
@@ -758,5 +750,24 @@ def trim_alt(ds, data_vars=["Altitude_m", "Counts", "Temperature_C"]):
 
             else:
                 print("Did not trim altimeter data")
+
+    return ds
+
+def fill_amp(ds):
+    """
+    Fill brange and boundary_elevation data with corresponding amplitude value threshold
+    """
+    if "amp_threshold" in ds.attrs and "AMP_723" in ds:
+        Ptxt = str(ds.attrs["amp_threshold"])
+
+        for v in [
+            "brange",
+            "boundary_elevation",
+        ]:
+            if v in ds:
+                ds[v] = ds[v].where(ds.AMP_723 > ds.attrs["amp_threshold"])
+
+                histtext = f"Filled {v} data using amplitude threshold of {Ptxt}."
+                ds = utils.insert_note(ds, v, histtext)
 
     return ds
