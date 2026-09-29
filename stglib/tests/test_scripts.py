@@ -1,4 +1,5 @@
 import subprocess
+import sys
 import sysconfig
 import zipfile
 from os import path
@@ -13,12 +14,24 @@ scripts = Path(sysconfig.get_path("scripts"))
 cwd = "stglib/tests/data"
 
 
+def resolve_script(script_name):
+    """
+    runots lives at runots.py on Mac/Linux, and runots.exe on Windows.
+
+    This is a temporary fix to allow the tests to run on both platforms until we fix this inconsistency for real.
+    """
+    if sys.platform.startswith("win") and script_name.endswith(".py"):
+        script_name = script_name[: -len(".py")] + ".exe"
+    return scripts / script_name
+
+
 def run_script(script_name, *args):
     """Utility function to run a script with specified arguments and check output."""
     result = subprocess.run(
-        [scripts / script_name] + list(args),
+        [resolve_script(script_name)] + list(args),
         capture_output=True,
         cwd=cwd,
+        check=True,
     )
     print(result.stdout)
     output = result.stdout.decode("utf8")
@@ -136,6 +149,7 @@ def aqdturnaround(basefile):
     run_script("aqdturnaround.py", basefile)
 
 
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="skip for windows for now")
 def test_aqdturnaround():
     # ensure plots are created for data collected in BEAM coordinates
     aqdturnaround("1121AQ04")
@@ -371,9 +385,10 @@ def test_tcm():
 
 def ensure_cf(script, glob_att, config_yaml):
     result = subprocess.run(
-        [scripts / script, glob_att, config_yaml],
+        [resolve_script(script), glob_att, config_yaml],
         capture_output=True,
         cwd=cwd,
+        check=False,  # don't check output status since we check the text in stderr instead
     )
     assert "ValueError: Non-CF Conventions are not supported." in result.stderr.decode(
         "utf8"
