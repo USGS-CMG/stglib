@@ -219,16 +219,14 @@ def make_diwasp_ds(ds, layout=None, data_type=None, freqs=None, ibin=0):
 
     # Add List of input data type for optimized method
     # print(np.array(dwspid))
-    if "dwspid" in dsd:
-        if dsd["dwspid"] is not None:
-            dwv["diwasp_type"] = xr.DataArray(
-                np.array(dsd["dwspid"]).squeeze(), dims="time"
-            )
+    if "dwspid" in dsd and dsd["dwspid"] is not None:
+        dwv["diwasp_type"] = xr.DataArray(
+            np.array(dsd["dwspid"]).squeeze(), dims="time"
+        )
 
     # make some diwasp attrs
-    if data_type in dir_wave_types:
-        if "diwasp_ibin" not in ds.attrs:
-            dwv.attrs["diwasp_ibin"] = ibin
+    if data_type in dir_wave_types and "diwasp_ibin" not in ds.attrs:
+        dwv.attrs["diwasp_ibin"] = ibin
 
     # if "diwasp_inputs" not in ds.attrs:
     if data_type == "optimized":
@@ -291,7 +289,7 @@ def call_diwasp_mp(ds, layout=None, data_type=None, freqs=None, ibin=None, nsamp
         cnt += cnt
 
     merged_vals = [v for f in futures for v in f.result().values()]
-    merged_keys = [v for f in futures for v in f.result().keys()]
+    merged_keys = [v for f in futures for v in f.result()]
 
     merged_dict = defaultdict(list)
 
@@ -467,7 +465,7 @@ def make_diwasp_dict(
 
     else:
 
-        [SMout, EPout] = pyDIWASP.dirspec.dirspec(ID, SM, EP, opts)
+        [SMout, _] = pyDIWASP.dirspec.dirspec(ID, SM, EP, opts)
 
         if data_type in dir_wave_types:
             WVout = pyDIWASP.infospec.infospec(SMout, displ=0)
@@ -515,9 +513,7 @@ def make_diwasp_dict(
                 noise = 0.9
 
             # Find cutoff
-            tailind, noisecutind, fpeakcutind, Kpcutind = define_cutoff(
-                f, Snn * (Kp**2), Kp, noise=noise
-            )
+            tailind, _, _, _ = define_cutoff(f, Snn * (Kp**2), Kp, noise=noise)
 
         if ~np.isnan(tailind):
             Snn = make_tail(f, Snn, tailind)
@@ -549,9 +545,7 @@ def make_diwasp_dict(
         dsd["Dp"] = WVout[3]
         dsd["dirs"] = SMout["dirs"]
 
-    if not dwspid:
-        dwspid
-    else:
+    if dwspid:
         dsd["dwspid"] = dwspid
 
     dsd["datatypes"] = ID["datatypes"]
@@ -1196,9 +1190,7 @@ def puv_quick_vectorized(
     fclip = frequencies[ff:lf]
 
     Kp = transfer_function(k, depth, height_of_pressure)
-    tailind, noisecutind, fpeakcutind, Kpcutind = zip(
-        *[define_cutoff(frequencies, x, y) for x, y in zip(Gpp, Kp)]
-    )
+    tailind, _, _, _ = zip(*[define_cutoff(frequencies, x, y) for x, y in zip(Gpp, Kp)])
     tailind = np.array(tailind)
     Snp_tail = [
         make_tail(frequencies, Gpp[burst, :] / Hp[burst, :] ** 2, tailind[burst])
@@ -1209,7 +1201,7 @@ def puv_quick_vectorized(
     Snp_tail[:, 0] = np.nan
 
     Kp_u = transfer_function(k, depth, height_of_velocity)
-    tailind_u, noisecutind_u, fpeakcutind_u, Kpcutind_u = zip(
+    tailind_u, _, _, _ = zip(
         *[define_cutoff(frequencies, x, y) for x, y in zip(Guv, Kp_u)]
     )
     tailind_u = np.array(tailind_u)
@@ -1525,7 +1517,7 @@ def puv_quick(
     fclip = frequencies[ff:lf]
 
     Kp = transfer_function(k, depth, height_of_pressure)
-    tailind, noisecutind, fpeakcutind, Kpcutind = define_cutoff(frequencies, Gpp, Kp)
+    tailind, _, _, _ = define_cutoff(frequencies, Gpp, Kp)
     if np.isnan(tailind):
         Snp_tail = np.full_like(frequencies, np.nan)
     else:
@@ -1534,9 +1526,7 @@ def puv_quick(
     Snp_tail[0] = np.nan
 
     Kp_u = transfer_function(k, depth, height_of_velocity)
-    tailind_u, noisecutind_u, fpeakcutind_u, Kpcutind_u = define_cutoff(
-        frequencies, Guv, Kp_u
-    )
+    tailind_u, _, _, _ = define_cutoff(frequencies, Guv, Kp_u)
 
     if np.isnan(tailind_u):
         Snu_tail = np.full_like(frequencies, np.nan)
@@ -1724,25 +1714,19 @@ def plot_spectra(
     plt.text(
         0.5,
         0.9,
-        "first_frequency_cutoff is {} found at #{} = {} Hz".format(
-            first_frequency_cutoff, ff, frequencies[ff]
-        ),
+        f"first_frequency_cutoff is {first_frequency_cutoff} found at #{ff} = {frequencies[ff]} Hz",
         transform=ax[0].transAxes,
     )
     plt.text(
         0.5,
         0.8,
-        "last_frequency_cutoff is {} found at #{} = {} Hz".format(
-            last_frequency_cutoff, lf, frequencies[lf]
-        ),
+        f"last_frequency_cutoff is {last_frequency_cutoff} found at #{lf} = {frequencies[lf]} Hz",
         transform=ax[0].transAxes,
     )
     plt.text(
         0.5,
         0.7,
-        "infra-gravity cutoff is {} found at #{} = {} Hz".format(
-            infra_gravity_cutoff, ig, frequencies[ig]
-        ),
+        f"infra-gravity cutoff is {infra_gravity_cutoff} found at #{ig} = {frequencies[ig]} Hz",
         transform=ax[0].transAxes,
     )
     ax[0].legend()
@@ -1790,29 +1774,25 @@ def test_variances(u, v, p, Gpp, Guu, Gvv, df, allowable_error=0.0):
     )
     varp = np.var(p)
     varP = np.sum(Gpp * df)
-    print("var(p) {} == sum(Gpp*df) {}".format(varp, varP))
+    print(f"var(p) {varp} == sum(Gpp*df) {varP}")
     if np.abs((varp - varP) / varp * 100) > allowable_error:
         result = False
     varu = np.var(u)
     varU = np.sum(Guu * df)
-    print("var(u) {} == sum(Guu*df) {}".format(varu, varU))
+    print(f"var(u) {varu} == sum(Guu*df) {varU}")
     if np.abs((varu - varU) / varu * 100) > allowable_error:
         result = False
     varv = np.var(v)
     varV = np.sum(Gvv * df)
-    print("var(v) {} == sum(Gvv*df) {}".format(varv, varV))
+    print(f"var(v) {varv} == sum(Gvv*df) {varV}")
     if np.abs((varv - varV) / varv * 100) > allowable_error:
         result = False
-    print(
-        "sqrt(varv) {} == sqrt(mean(v^2) {}".format(
-            np.sqrt(varv), np.sqrt(np.mean(v**2))
-        )
-    )
+    print(f"sqrt(varv) {np.sqrt(varv)} == sqrt(mean(v^2) {np.sqrt(np.mean(v**2))}")
     varuv = varu + varv
     varUV = varU + varV
     print(
-        "sqrt(2.*(varu+varv)) {} == ".format(np.sqrt(2.0 * varuv))
-        + "np.sqrt(2*(np.sum(Guu*df) + np.sum(Gvv*df))) {}".format(np.sqrt(2.0 * varUV))
+        f"sqrt(2.*(varu+varv)) {np.sqrt(2.0 * varuv)} == "
+        + f"np.sqrt(2*(np.sum(Guu*df) + np.sum(Gvv*df))) {np.sqrt(2.0 * varUV)}"
     )
     percent_error = np.abs(
         (np.sqrt(2.0 * varuv) - np.sqrt(2.0 * varUV)) / np.sqrt(2.0 * varuv) * 100
@@ -1820,9 +1800,9 @@ def test_variances(u, v, p, Gpp, Guu, Gvv, df, allowable_error=0.0):
     print(f"percent_error = {percent_error}")
     print(f"allowable_error = {allowable_error}")
     # careful here, it seems that one can't test for 0.0 == 0.0 via the variables
-    if (allowable_error == 0.0) & (percent_error == 0.0):
-        result = True
-    elif (allowable_error > 0.0) & (percent_error < allowable_error):
+    if (allowable_error == 0.0) & (percent_error == 0.0) or (allowable_error > 0.0) & (
+        percent_error < allowable_error
+    ):
         result = True
 
     return result
@@ -2036,7 +2016,7 @@ def var_wave_burst_fill_nans(ds, var, displ=0):
 
 def make_wave_bursts_mi(
     ds,
-    wave_vars=[
+    wave_vars=(
         "sample",
         "P_1",
         "P_1ac",
@@ -2049,7 +2029,7 @@ def make_wave_bursts_mi(
         "vel",
         "cor",
         "amp",
-    ],
+    ),
 ):
     """
     Reshape CONTINUOUS data set into burst shape using multi-indexing for purpose of wave analysis
@@ -2129,8 +2109,7 @@ def make_user_cutoff(f, Kp, Kpmin=None, fcut=None):
             Kpcutind = np.nonzero(Kp > Kpmin)[0][-1] + 1
 
             # check make sure index is in bounds, if not make last valid
-            if Kpcutind > len(f) - 1:
-                Kpcutind = len(f) - 1
+            Kpcutind = min(Kpcutind, len(f) - 1)
 
             tailind = Kpcutind
 
@@ -2139,8 +2118,7 @@ def make_user_cutoff(f, Kp, Kpmin=None, fcut=None):
         fcutind = np.nonzero(f < fcut)[0][-1] + 1
 
         # check make sure index is in bounds, if not make last valid
-        if fcutind > len(f) - 1:
-            fcutind = len(f) - 1
+        fcutind = min(fcutind, len(f) - 1)
 
         tailind = fcutind
 

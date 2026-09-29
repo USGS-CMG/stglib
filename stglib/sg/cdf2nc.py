@@ -169,7 +169,7 @@ def avg_tide_bursts(ds):
     P1_avg = []
     P1ac_avg = []
     timestamp = []
-    for t in range(0, ds["time"].size):
+    for t in range(ds["time"].size):
 
         # Make timestamp
         new_time = np.array(
@@ -187,7 +187,7 @@ def avg_tide_bursts(ds):
         ).reshape(rows, cols)
 
         # Average burst for tide duration
-        for j in range(0, new_P1_burst.shape[0]):
+        for j in range(new_P1_burst.shape[0]):
             avg_pres_P1 = np.mean(new_P1_burst[j, slice(0, values_avg)])
             avg_pres_P1ac = np.mean(new_P1ac_burst[j, slice(0, values_avg)])
             P1_avg.append(avg_pres_P1)
@@ -204,8 +204,8 @@ def avg_tide_bursts(ds):
 
     # Make new xarray with averaged data
     ds = xr.Dataset(
-        data_vars=dict(P_1=(["time"], P1_avg), P_1ac=(["time"], P1ac_avg)),
-        coords=dict(time=date),
+        data_vars={"P_1": (["time"], P1_avg), "P_1ac": (["time"], P1ac_avg)},
+        coords={"time": date},
     )
 
     # Add back global attributes

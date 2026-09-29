@@ -69,7 +69,7 @@ def make_wave_bursts(ds):
     delta_t = f"{delta_t}s"
 
     timestamp = []
-    for t in range(0, ds["time"].size):
+    for t in range(ds["time"].size):
 
         # Make timestamp
         new_time = np.array(

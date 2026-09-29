@@ -14,7 +14,7 @@ def read_tcm(
     filnam,
     skiprows=1,
     skipfooter=0,
-    names=["DateTime", "Speed", "Bearing", "Velocity-N", "Velocity-E"],
+    names=("DateTime", "Speed", "Bearing", "Velocity-N", "Velocity-E"),
 ):
     """Read data from an Lowell Instruments Tilt Current Meter (TCM) _CR.txt file into an xarray
     Dataset.
@@ -93,7 +93,7 @@ def csv_to_cdf(metadata):
 
     ds.to_netcdf(cdf_filename, unlimited_dims=["time"])
 
-    print("Finished writing data to %s" % cdf_filename)
+    print(f"Finished writing data to {cdf_filename}")
 
     return ds
 
@@ -231,9 +231,7 @@ def magvar_correct(ds):
         magvardeg = 0
 
     if magvardeg != 0:
-        histtext = "Rotating heading and horizontal velocities by {} degrees.".format(
-            magvardeg
-        )
+        histtext = f"Rotating heading and horizontal velocities by {magvardeg} degrees."
 
         ds = utils.insert_history(ds, histtext)
 

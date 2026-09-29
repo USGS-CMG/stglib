@@ -635,20 +635,14 @@ def trim_iqvel(ds):
                     ds[f"Profile_{bm}_bindist"] < P
                 )
 
-                histtext = (
-                    "Trimmed velocity data using {} pressure (water level).".format(
-                        Ptxt
-                    )
-                )
+                histtext = f"Trimmed velocity data using {Ptxt} pressure (water level)."
 
             elif ds.attrs["trim_method"].lower() == "water level sl":
                 ds[f"Profile_{bm}_Vel"] = ds[f"Profile_{bm}_Vel"].where(
                     ds[f"Profile_{bm}_bindist"] < P * np.cos(np.deg2rad(bmangle))
                 )
 
-                histtext = "Trimmed velocity data using {} pressure (water level) and sidelobes.".format(
-                    Ptxt
-                )
+                histtext = f"Trimmed velocity data using {Ptxt} pressure (water level) and sidelobes."
 
         ds = utils.insert_history(ds, histtext)
 
@@ -694,9 +688,7 @@ def fill_snr(ds):
                     & (ds.SNR[:, 3] > ds.attrs["snr_threshold"])
                 )
 
-            histtext = "Filled velocity data using snr threshold of {} for corresponding beam(s).".format(
-                Ptxt
-            )
+            histtext = f"Filled velocity data using snr threshold of {Ptxt} for corresponding beam(s)."
 
         for var in ds:
             if "Vel" in var:
@@ -716,13 +708,9 @@ def fill_vbper(ds):
     if "vbper_threshold" in ds.attrs:
         Ptxt = str(ds.attrs["vbper_threshold"])
 
-        histtext = "Filling stage, area, range, and D_3 (depth) data using vertical beam percent good threshold threshold of {}.".format(
-            Ptxt
-        )
+        histtext = f"Filling stage, area, range, and D_3 (depth) data using vertical beam percent good threshold threshold of {Ptxt}."
 
-        notetxt = "Filled data using vertical beam percent good threshold threshold of {}.".format(
-            Ptxt
-        )
+        notetxt = f"Filled data using vertical beam percent good threshold threshold of {Ptxt}."
 
         varlist = {"Depth", "Stage", "Area", "Range"}
 

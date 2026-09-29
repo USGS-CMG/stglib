@@ -71,7 +71,7 @@ def read_81R(fname):
     # Extract data from each ping
     for i in range(npings):
         # Gather data from the universal header
-        time, PingHeader = sonutils.parse_pingHeader(
+        time, _ = sonutils.parse_pingHeader(
             imagedata[i, :PINGHEADERBYTES].tobytes(), fname[-12:-8]
         )
 
@@ -165,7 +165,7 @@ def file81R_to_cdf(metadata):
     date = []
     sweep4_data = []
     for k in tqdm(
-        range(0, len(unique_list)), bar_format="{l_bar}{bar}| {n_fmt}/{total_fmt}"
+        range(len(unique_list)), bar_format="{l_bar}{bar}| {n_fmt}/{total_fmt}"
     ):
 
         # Reset variables
@@ -180,7 +180,7 @@ def file81R_to_cdf(metadata):
         date.append(first_time)
 
         # Read each sweep in set
-        for j in range(0, len(sweep_list)):
+        for j in range(len(sweep_list)):
             sweep_data.append(read_81R(folder + sweep_list[j])[0])
 
         # Combine 4 sweeps
@@ -217,7 +217,7 @@ def file81R_to_cdf(metadata):
     ds = utils.ensure_cf(ds)
 
     # Configure file
-    cdf_filename = f"{ds.attrs['filename']}_{str(ds.attrs['SONRange'])}m-raw.cdf"
+    cdf_filename = f"{ds.attrs['filename']}_{ds.attrs['SONRange']!s}m-raw.cdf"
 
     ds.to_netcdf(cdf_filename, unlimited_dims=["time"], compute=False)
 

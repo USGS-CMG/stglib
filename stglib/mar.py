@@ -309,7 +309,7 @@ def avg_cont(ds):
         temp_avg = []
         u_avg = []
         v_avg = []
-        for j in range(0, temp_burst.shape[0]):
+        for j in range(temp_burst.shape[0]):
             avg_temp_burst = np.mean(temp_burst[j, slice(0, samp_per_burst)])
             avg_u_burst = np.mean(u_burst[j, slice(0, samp_per_burst)])
             avg_v_burst = np.mean(v_burst[j, slice(0, samp_per_burst)])
@@ -320,12 +320,12 @@ def avg_cont(ds):
 
     # Make new xarray with averaged data
     ds_avg = xr.Dataset(
-        data_vars=dict(
-            T_28=(["time"], temp_avg),
-            u_1205=(["time"], u_avg),
-            v_1206=(["time"], v_avg),
-        ),
-        coords=dict(time=date),
+        data_vars={
+            "T_28": (["time"], temp_avg),
+            "u_1205": (["time"], u_avg),
+            "v_1206": (["time"], v_avg),
+        },
+        coords={"time": date},
     )
 
     return ds_avg

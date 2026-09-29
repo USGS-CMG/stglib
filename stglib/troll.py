@@ -50,7 +50,7 @@ def csv_to_cdf(metadata):
 
     ds.to_netcdf(cdf_filename, unlimited_dims=["time"])
 
-    print("Finished writing data to %s" % cdf_filename)
+    print(f"Finished writing data to {cdf_filename}")
 
     return ds
 
@@ -221,7 +221,7 @@ def get_metadata(filnam, encoding="utf-8"):
     md["siu"] = ""
     md["sa"] = 0
     with open(filnam, encoding=encoding) as f:
-        for line in f.readlines():
+        for line in f:
             if "Device," in line:
                 cleanline = line.rstrip().split(",")
                 md["de"] = cleanline[1]

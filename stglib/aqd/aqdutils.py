@@ -383,9 +383,7 @@ def magvar_correct(ds):
         magvardeg = 0
 
     if magvardeg != 0:
-        histtext = "Rotating heading and horizontal velocities by {} degrees.".format(
-            magvardeg
-        )
+        histtext = f"Rotating heading and horizontal velocities by {magvardeg} degrees."
 
         ds = utils.insert_history(ds, histtext)
 
@@ -432,7 +430,7 @@ def rotate(u, v, deg):
     return urot, vrot
 
 
-def trim_vel(ds, waves=False, data_vars=["U", "V", "W", "AGC"]):
+def trim_vel(ds, waves=False, data_vars=("U", "V", "W", "AGC")):
     """Trim velocity data depending on specified method
 
     Parameters
@@ -475,25 +473,17 @@ def trim_vel(ds, waves=False, data_vars=["U", "V", "W", "AGC"]):
                 for var in data_vars:
                     ds[var] = ds[var].where(ds["bindist"] < P)
 
-                histtext = (
-                    "Trimmed velocity data using {} pressure (water level).".format(
-                        Ptxt
-                    )
-                )
+                histtext = f"Trimmed velocity data using {Ptxt} pressure (water level)."
 
                 ds = utils.insert_history(ds, histtext)
 
             elif ds.attrs["trim_method"].lower() == "water level sl":
                 if "trim_surf_bins" in ds.attrs:
                     surf_bins = ds.attrs["trim_surf_bins"]
-                    histtext = "Trimmed velocity data using {} pressure (water level) and sidelobes (with {} additional surface bins removed).".format(
-                        Ptxt, surf_bins
-                    )
+                    histtext = f"Trimmed velocity data using {Ptxt} pressure (water level) and sidelobes (with {surf_bins} additional surface bins removed)."
                 else:
                     surf_bins = 0
-                    histtext = "Trimmed velocity data using {} pressure (water level) and sidelobes.".format(
-                        Ptxt
-                    )
+                    histtext = f"Trimmed velocity data using {Ptxt} pressure (water level) and sidelobes."
 
                 for var in data_vars:
                     ds[var] = ds[var].where(
@@ -523,7 +513,7 @@ def trim_vel(ds, waves=False, data_vars=["U", "V", "W", "AGC"]):
                 ds[data_vars[0]].isnull().all(dim="time").argmax(dim="bindist").values
             )
 
-            if not lastbin == 0:
+            if lastbin != 0:
                 # this trims so there are no all-nan rows in the data
                 isel = {}
                 for v in ["bindist", "depth", "z"]:
@@ -563,21 +553,17 @@ def trim_vel(ds, waves=False, data_vars=["U", "V", "W", "AGC"]):
                 for var in data_vars:
                     ds[var] = ds[var].where(ds["bindist"] < R)
 
-                histtext = "Trimmed velocity data using {}.".format(Rtxt)
+                histtext = f"Trimmed velocity data using {Rtxt}."
 
                 ds = utils.insert_history(ds, histtext)
 
             elif ds.attrs["trim_method"].lower() == "brange sl":
                 if "trim_bottom_bins" in ds.attrs:
                     bot_bins = ds.attrs["trim_bottom_bins"]
-                    histtext = "Trimmed velocity data using {} and sidelobes (with {} additional bottom bins removed).".format(
-                        Rtxt, bot_bins
-                    )
+                    histtext = f"Trimmed velocity data using {Rtxt} and sidelobes (with {bot_bins} additional bottom bins removed)."
                 else:
                     bot_bins = 0
-                    histtext = "Trimmed velocity data using {} and sidelobes.".format(
-                        Rtxt
-                    )
+                    histtext = f"Trimmed velocity data using {Rtxt} and sidelobes."
 
                 for var in data_vars:
                     ds[var] = ds[var].where(
@@ -594,7 +580,7 @@ def trim_vel(ds, waves=False, data_vars=["U", "V", "W", "AGC"]):
                 for var in data_vars:
                     ds[var] = ds[var].where(ds["bindist"] < inst_ht)
 
-                histtext = "Trimmed velocity data using {}.".format(IHtxt)
+                histtext = f"Trimmed velocity data using {IHtxt}."
 
                 ds = utils.insert_history(ds, histtext)
 
@@ -603,14 +589,10 @@ def trim_vel(ds, waves=False, data_vars=["U", "V", "W", "AGC"]):
                 IHtxt = "initial instrument height"
                 if "trim_bottom_bins" in ds.attrs:
                     bot_bins = ds.attrs["trim_bottom_bins"]
-                    histtext = "Trimmed velocity data using {} and sidelobes (with {} additional bottom bins removed).".format(
-                        IHtxt, bot_bins
-                    )
+                    histtext = f"Trimmed velocity data using {IHtxt} and sidelobes (with {bot_bins} additional bottom bins removed)."
                 else:
                     bot_bins = 0
-                    histtext = "Trimmed velocity data using {} and sidelobes.".format(
-                        IHtxt
-                    )
+                    histtext = f"Trimmed velocity data using {IHtxt} and sidelobes."
 
                 for var in data_vars:
                     ds[var] = ds[var].where(
@@ -640,7 +622,7 @@ def trim_vel(ds, waves=False, data_vars=["U", "V", "W", "AGC"]):
                 ds[data_vars[0]].isnull().all(dim="time").argmax(dim="bindist").values
             )
 
-            if not lastbin == 0:
+            if lastbin != 0:
                 # this trims so there are no all-nan rows in the data
                 isel = {}
                 for v in ["bindist", "depth", "z"]:
@@ -686,236 +668,236 @@ def read_aqd_hdr(basefile):
         if "Extended velocity range" in f.read():
             hr = True
 
-    f = open(hdrFile)
-    row = ""
+    with open(hdrFile) as f:
+        row = ""
 
-    Instmeta = {}
+        Instmeta = {}
 
-    while "User setup" not in row:
-        row = f.readline().rstrip()
-        if "Number of checksum errors" in row:
-            Instmeta["AQDNumberOfChecksumErrors"] = int(row[38:])
+        while "User setup" not in row:
+            row = f.readline().rstrip()
+            if "Number of checksum errors" in row:
+                Instmeta["AQDNumberOfChecksumErrors"] = int(row[38:])
 
-    while "Hardware configuration" not in row:
-        row = f.readline().rstrip()
-        if hr:
-            if "Measurement/Burst interval" in row:
-                idx = row.find(" sec")
-                Instmeta["AQDHRMeasurementBurstInterval"] = int(row[38:idx])
-            if "Cell size" in row:
-                idx = row.find(" mm")
-                Instmeta["AQDHRCellSize"] = int(row[38:idx])
-            if "Orientation" in row:
-                Instmeta["AQDHROrientation"] = row[38:]
-            if "Distance to surface" in row:
-                idx = row.find(" m")
-                Instmeta["AQDHRDistanceToSurface"] = float(row[38:idx])
-            if "Extended velocity range" in row:
-                Instmeta["AQDHRExtendedVelocityRange"] = row[38:]
-            if "Pulse distance (Lag1)" in row:
-                idx = row.find(" m")
-                Instmeta["AQDHRPulseLag1"] = float(row[38:idx])
-            if "Pulse distance (Lag2)" in row:
-                idx = row.find(" m")
-                Instmeta["AQDHRPulseLag2"] = float(row[38:idx])
-            if "Profile range" in row:
-                idx = row.find(" m")
-                Instmeta["AQDHRProfileRange"] = float(row[38:idx])
-            if "Horizontal velocity range" in row:
-                idx = row.find(" m/s")
-                Instmeta["AQDHRHorizontalVelRange"] = float(row[38:idx])
-            if "Vertical velocity range" in row:
-                idx = row.find(" m/s")
-                Instmeta["AQDHRVerticalVelRange"] = float(row[38:idx])
-            if "Number of cells" in row:
-                idx = row.find(" m/s")
-                Instmeta["AQDHRNumberOfCells"] = int(row[38:])
-            if "Blanking distance" in row:
-                idx = row.find(" m")
-                Instmeta["AQDHRBlankingDistance"] = float(row[38:idx])
-            if "Burst sampling" in row:
-                Instmeta["AQDHRBurstSampling"] = row[38:idx]
-            if "Samples per burst" in row:
-                Instmeta["AQDHRSamplesPerBurst"] = int(row[38:])
-            if "Sampling rate" in row:
-                Instmeta["AQDHRSamplingRate"] = row[38:]
-            if "Powerlevel first ping" in row:
-                Instmeta["AQDHRPowerlevelPing1"] = row[38:]
-            if "Powerlevel ping 2" in row:
-                Instmeta["AQDHRPowerlevelPing2"] = row[38:]
-        else:
-            if "Profile interval" in row:
-                idx = row.find(" sec")
-                Instmeta["AQDProfileInterval"] = int(row[38:idx])
-            elif "Number of cells" in row:
-                Instmeta["AQDNumberOfCells"] = int(row[38:])
-            # required here to differentiate from the wave cell size
-            elif row.find("Cell size", 0, 9) != -1:
-                idx = row.find(" cm")
-                Instmeta["AQDCellSize"] = int(row[38:idx])
-            elif "Transmit pulse length" in row:
-                idx = row.find(" m")
-                Instmeta["AQDTransmitPulseLength"] = float(row[38:idx])
-            elif "Blanking distance" in row:
-                idx = row.find(" m")
-                Instmeta["AQDBlankingDistance"] = float(row[38:idx])
-            elif "Wave measurements" in row:
-                Instmeta["WaveMeasurements"] = row[38:]
-            elif "Wave - Powerlevel" in row:
-                Instmeta["WavePower"] = row[38:]
-            elif "Wave - Interval" in row:
-                idx = row.find(" sec")
-                Instmeta["WaveInterval"] = int(row[38:idx])
-            elif "Wave - Number of samples" in row:
-                Instmeta["WaveNumberOfSamples"] = int(row[38:])
-            elif "Wave - Sampling rate" in row:
-                Instmeta["WaveSampleRate"] = row[38:]
-            elif "Wave - Cell size" in row:
-                idx = row.find(" m")
-                Instmeta["WaveCellSize"] = float(row[38:idx])
-            elif "Powerlevel" in row:
-                Instmeta["AQDPowerLevel"] = row[38:]
-
-        # these are shared between non hr and hr
-        if hr:
-            shim = "HR"
-        else:
-            shim = ""
-        if "Average interval" in row:
-            idx = row.find(" sec")
-            Instmeta[f"AQD{shim}AverageInterval"] = int(row[38:idx])
-        elif "Measurement load" in row:
-            idx = row.find(" %")
-            Instmeta[f"AQD{shim}MeasurementLoad"] = int(row[38:idx])
-        elif "Compass update rate" in row:
-            idx = row.find(" sec")
-            Instmeta[f"AQD{shim}CompassUpdateRate"] = int(row[38:idx])
-        elif "Analog input 1" in row:
-            Instmeta[f"AQD{shim}AnalogInput1"] = row[38:]
-        elif "Analog input 2" in row:
-            Instmeta[f"AQD{shim}AnalogInput2"] = row[38:]
-        elif "Power output" in row:
-            Instmeta[f"AQD{shim}AnalogPowerOutput"] = row[38:]
-        elif "Coordinate system" in row:
-            Instmeta[f"AQD{shim}CoordinateSystem"] = row[38:]
-        elif "Sound speed" in row:
-            Instmeta[f"AQD{shim}SoundSpeed"] = row[38:]
-        elif "Salinity" in row:
-            Instmeta[f"AQD{shim}Salinity"] = row[38:]
-        elif "Number of beams" in row:
-            Instmeta[f"AQD{shim}NumberOfBeams"] = int(row[38:])
-        elif "Number of pings per burst" in row:
-            Instmeta[f"AQD{shim}NumberOfPingsPerBurst"] = int(row[38:])
-        elif "Software version" in row:
-            Instmeta[f"AQD{shim}SoftwareVersion"] = row[38:]
-        elif "Deployment name" in row:
-            Instmeta[f"AQD{shim}DeploymentName"] = row[38:]
-        elif "Deployment time" in row:
-            Instmeta[f"AQD{shim}DeploymentTime"] = row[38:]
-        elif "Wrap mode" in row:
-            Instmeta[f"AQD{shim}WrapMode"] = row[38:]
-        elif "Comments" in row:
-            Instmeta[f"AQD{shim}Comments"] = row[38:]
-            # There may be up to three lines of comments, but only if they were added during deployment.
-            # These extra lines will be preceded by blanks instead of a field name.
-            # After the comments lines are the System lines, which we currently don't handle,
-            # so we can read the next lines and add to Comments if present.
-            # Example showing a two-line comment followed by System1 field:
-            # Comments                              SP 15916 30 cmab
-            #                                       WTS21
-            # System1                               19
-            for n in range(2):
-                row = f.readline().rstrip()
-                if len(row) and row[0] == " ":
-                    Instmeta[f"AQD{shim}Comments"] += "\n"
-                    Instmeta[f"AQD{shim}Comments"] += row[38:]
-
-    while "Head configuration" not in row:
-        row = f.readline().rstrip()
-        if "Serial number" in row:
-            Instmeta["AQDSerial_Number"] = row[38:]
-        elif "Hardware revision" in row:
-            Instmeta["AQDHardwareRevision"] = row[38:]
-        elif "Revision number" in row:
-            Instmeta["AQDRevisionNumber"] = row[38:]
-        elif "Recorder size" in row:
-            Instmeta["AQDRecorderSize"] = row[38:]
-        elif "Firmware version" in row:
-            Instmeta["AQDFirmwareVersion"] = row[38:]
-        elif "Velocity range" in row:
-            Instmeta["AQDVelocityRange"] = row[38:]
-        elif "Power output" in row:
-            Instmeta["AQDAnalogPowerOutput"] = row[38:]
-        elif "Analog input #1 calibration (a0, a1)" in row:
-            Instmeta["AQDAnalogInputCal1"] = row[38:]
-        elif "Analog input #2 calibration (a0, a1)" in row:
-            Instmeta["AQDAnalogInputCal2"] = row[38:]
-        elif "Sync signal data out delay" in row:
-            Instmeta["AQDSyncOutDelay"] = row[38:]
-        elif "Sync signal power down delay" in row:
-            Instmeta["AQDSyncPowerDelay"] = row[38:]
-
-    while "Current profile cell center distance" not in row:
-        row = f.readline().rstrip()
-        if "Pressure sensor" in row:
-            Instmeta["AQDPressureSensor"] = row[38:]
-        elif "Compass" in row:
-            Instmeta["AQDCompass"] = row[38:]
-        elif "Tilt sensor" in row:
-            Instmeta["AQDTilt"] = row[38:]
-        elif "Head frequency" in row:
-            idx = row.find(" kHz")
-            Instmeta["AQDFrequency"] = int(row[38:idx])
-        elif "Number of beams" in row:
-            Instmeta["AQDNumBeams"] = int(row[38:])
-        elif "Serial number" in row:
-            Instmeta["AQDHeadSerialNumber"] = row[38:]
-        elif "Transformation matrix" in row:
-            Instmeta["AQDTransMatrix"] = np.zeros((3, 3))
-            for n in np.arange(3):
-                Instmeta["AQDTransMatrix"][n, :] = [float(x) for x in row[38:].split()]
-                row = f.readline().rstrip()
-        elif "Pressure sensor calibration" in row:
-            Instmeta["AQDPressureCal"] = row[38:]
-
-    bd = []
-    bdv = []
-    while "Data file format" not in row:
-        row = f.readline().rstrip()
-        # avoid the header rule line
-        if (
-            "-" not in row
-            and row != ""
-            and row != "Data file format"
-            and "Beam" not in row
-            and "Distances" not in row
-        ):
-            bd.append(float(row.split()[1]))
+        while "Hardware configuration" not in row:
+            row = f.readline().rstrip()
             if hr:
-                bdv.append(float(row.split()[2]))
+                if "Measurement/Burst interval" in row:
+                    idx = row.find(" sec")
+                    Instmeta["AQDHRMeasurementBurstInterval"] = int(row[38:idx])
+                if "Cell size" in row:
+                    idx = row.find(" mm")
+                    Instmeta["AQDHRCellSize"] = int(row[38:idx])
+                if "Orientation" in row:
+                    Instmeta["AQDHROrientation"] = row[38:]
+                if "Distance to surface" in row:
+                    idx = row.find(" m")
+                    Instmeta["AQDHRDistanceToSurface"] = float(row[38:idx])
+                if "Extended velocity range" in row:
+                    Instmeta["AQDHRExtendedVelocityRange"] = row[38:]
+                if "Pulse distance (Lag1)" in row:
+                    idx = row.find(" m")
+                    Instmeta["AQDHRPulseLag1"] = float(row[38:idx])
+                if "Pulse distance (Lag2)" in row:
+                    idx = row.find(" m")
+                    Instmeta["AQDHRPulseLag2"] = float(row[38:idx])
+                if "Profile range" in row:
+                    idx = row.find(" m")
+                    Instmeta["AQDHRProfileRange"] = float(row[38:idx])
+                if "Horizontal velocity range" in row:
+                    idx = row.find(" m/s")
+                    Instmeta["AQDHRHorizontalVelRange"] = float(row[38:idx])
+                if "Vertical velocity range" in row:
+                    idx = row.find(" m/s")
+                    Instmeta["AQDHRVerticalVelRange"] = float(row[38:idx])
+                if "Number of cells" in row:
+                    idx = row.find(" m/s")
+                    Instmeta["AQDHRNumberOfCells"] = int(row[38:])
+                if "Blanking distance" in row:
+                    idx = row.find(" m")
+                    Instmeta["AQDHRBlankingDistance"] = float(row[38:idx])
+                if "Burst sampling" in row:
+                    Instmeta["AQDHRBurstSampling"] = row[38:idx]
+                if "Samples per burst" in row:
+                    Instmeta["AQDHRSamplesPerBurst"] = int(row[38:])
+                if "Sampling rate" in row:
+                    Instmeta["AQDHRSamplingRate"] = row[38:]
+                if "Powerlevel first ping" in row:
+                    Instmeta["AQDHRPowerlevelPing1"] = row[38:]
+                if "Powerlevel ping 2" in row:
+                    Instmeta["AQDHRPowerlevelPing2"] = row[38:]
+            else:
+                if "Profile interval" in row:
+                    idx = row.find(" sec")
+                    Instmeta["AQDProfileInterval"] = int(row[38:idx])
+                elif "Number of cells" in row:
+                    Instmeta["AQDNumberOfCells"] = int(row[38:])
+                # required here to differentiate from the wave cell size
+                elif row.find("Cell size", 0, 9) != -1:
+                    idx = row.find(" cm")
+                    Instmeta["AQDCellSize"] = int(row[38:idx])
+                elif "Transmit pulse length" in row:
+                    idx = row.find(" m")
+                    Instmeta["AQDTransmitPulseLength"] = float(row[38:idx])
+                elif "Blanking distance" in row:
+                    idx = row.find(" m")
+                    Instmeta["AQDBlankingDistance"] = float(row[38:idx])
+                elif "Wave measurements" in row:
+                    Instmeta["WaveMeasurements"] = row[38:]
+                elif "Wave - Powerlevel" in row:
+                    Instmeta["WavePower"] = row[38:]
+                elif "Wave - Interval" in row:
+                    idx = row.find(" sec")
+                    Instmeta["WaveInterval"] = int(row[38:idx])
+                elif "Wave - Number of samples" in row:
+                    Instmeta["WaveNumberOfSamples"] = int(row[38:])
+                elif "Wave - Sampling rate" in row:
+                    Instmeta["WaveSampleRate"] = row[38:]
+                elif "Wave - Cell size" in row:
+                    idx = row.find(" m")
+                    Instmeta["WaveCellSize"] = float(row[38:idx])
+                elif "Powerlevel" in row:
+                    Instmeta["AQDPowerLevel"] = row[38:]
 
-    if not hr:
-        Instmeta["AQDCCD"] = np.array(bd)  # CCD = Cell Center Distance
-    else:
-        Instmeta["AQDCCD"] = np.array(bdv)  # CCD = Cell Center Distance
-        Instmeta["AQDCCDBEAM"] = np.array(bd)  # CCD = Cell Center Distance
+            # these are shared between non hr and hr
+            if hr:
+                shim = "HR"
+            else:
+                shim = ""
+            if "Average interval" in row:
+                idx = row.find(" sec")
+                Instmeta[f"AQD{shim}AverageInterval"] = int(row[38:idx])
+            elif "Measurement load" in row:
+                idx = row.find(" %")
+                Instmeta[f"AQD{shim}MeasurementLoad"] = int(row[38:idx])
+            elif "Compass update rate" in row:
+                idx = row.find(" sec")
+                Instmeta[f"AQD{shim}CompassUpdateRate"] = int(row[38:idx])
+            elif "Analog input 1" in row:
+                Instmeta[f"AQD{shim}AnalogInput1"] = row[38:]
+            elif "Analog input 2" in row:
+                Instmeta[f"AQD{shim}AnalogInput2"] = row[38:]
+            elif "Power output" in row:
+                Instmeta[f"AQD{shim}AnalogPowerOutput"] = row[38:]
+            elif "Coordinate system" in row:
+                Instmeta[f"AQD{shim}CoordinateSystem"] = row[38:]
+            elif "Sound speed" in row:
+                Instmeta[f"AQD{shim}SoundSpeed"] = row[38:]
+            elif "Salinity" in row:
+                Instmeta[f"AQD{shim}Salinity"] = row[38:]
+            elif "Number of beams" in row:
+                Instmeta[f"AQD{shim}NumberOfBeams"] = int(row[38:])
+            elif "Number of pings per burst" in row:
+                Instmeta[f"AQD{shim}NumberOfPingsPerBurst"] = int(row[38:])
+            elif "Software version" in row:
+                Instmeta[f"AQD{shim}SoftwareVersion"] = row[38:]
+            elif "Deployment name" in row:
+                Instmeta[f"AQD{shim}DeploymentName"] = row[38:]
+            elif "Deployment time" in row:
+                Instmeta[f"AQD{shim}DeploymentTime"] = row[38:]
+            elif "Wrap mode" in row:
+                Instmeta[f"AQD{shim}WrapMode"] = row[38:]
+            elif "Comments" in row:
+                Instmeta[f"AQD{shim}Comments"] = row[38:]
+                # There may be up to three lines of comments, but only if they were added during deployment.
+                # These extra lines will be preceded by blanks instead of a field name.
+                # After the comments lines are the System lines, which we currently don't handle,
+                # so we can read the next lines and add to Comments if present.
+                # Example showing a two-line comment followed by System1 field:
+                # Comments                              SP 15916 30 cmab
+                #                                       WTS21
+                # System1                               19
+                for n in range(2):
+                    row = f.readline().rstrip()
+                    if len(row) and row[0] == " ":
+                        Instmeta[f"AQD{shim}Comments"] += "\n"
+                        Instmeta[f"AQD{shim}Comments"] += row[38:]
 
-    # infer some things based on the Aquadopp brochure
-    if Instmeta["AQDFrequency"] == 400:
-        Instmeta["AQDBeamWidth"] = 3.7
-    elif Instmeta["AQDFrequency"] == 600:
-        Instmeta["AQDBeamWidth"] = 3.0
-    elif Instmeta["AQDFrequency"] == 1000:
-        Instmeta["AQDBeamWidth"] = 3.4
-    elif Instmeta["AQDFrequency"] == 2000:
-        Instmeta["AQDBeamWidth"] = 1.7
-    else:
-        Instmeta["AQDBeamWidth"] = np.nan
+        while "Head configuration" not in row:
+            row = f.readline().rstrip()
+            if "Serial number" in row:
+                Instmeta["AQDSerial_Number"] = row[38:]
+            elif "Hardware revision" in row:
+                Instmeta["AQDHardwareRevision"] = row[38:]
+            elif "Revision number" in row:
+                Instmeta["AQDRevisionNumber"] = row[38:]
+            elif "Recorder size" in row:
+                Instmeta["AQDRecorderSize"] = row[38:]
+            elif "Firmware version" in row:
+                Instmeta["AQDFirmwareVersion"] = row[38:]
+            elif "Velocity range" in row:
+                Instmeta["AQDVelocityRange"] = row[38:]
+            elif "Power output" in row:
+                Instmeta["AQDAnalogPowerOutput"] = row[38:]
+            elif "Analog input #1 calibration (a0, a1)" in row:
+                Instmeta["AQDAnalogInputCal1"] = row[38:]
+            elif "Analog input #2 calibration (a0, a1)" in row:
+                Instmeta["AQDAnalogInputCal2"] = row[38:]
+            elif "Sync signal data out delay" in row:
+                Instmeta["AQDSyncOutDelay"] = row[38:]
+            elif "Sync signal power down delay" in row:
+                Instmeta["AQDSyncPowerDelay"] = row[38:]
 
-    Instmeta["AQDBeamPattern"] = "convex"
-    Instmeta["AQDBeamAngle"] = 25
+        while "Current profile cell center distance" not in row:
+            row = f.readline().rstrip()
+            if "Pressure sensor" in row:
+                Instmeta["AQDPressureSensor"] = row[38:]
+            elif "Compass" in row:
+                Instmeta["AQDCompass"] = row[38:]
+            elif "Tilt sensor" in row:
+                Instmeta["AQDTilt"] = row[38:]
+            elif "Head frequency" in row:
+                idx = row.find(" kHz")
+                Instmeta["AQDFrequency"] = int(row[38:idx])
+            elif "Number of beams" in row:
+                Instmeta["AQDNumBeams"] = int(row[38:])
+            elif "Serial number" in row:
+                Instmeta["AQDHeadSerialNumber"] = row[38:]
+            elif "Transformation matrix" in row:
+                Instmeta["AQDTransMatrix"] = np.zeros((3, 3))
+                for n in np.arange(3):
+                    Instmeta["AQDTransMatrix"][n, :] = [
+                        float(x) for x in row[38:].split()
+                    ]
+                    row = f.readline().rstrip()
+            elif "Pressure sensor calibration" in row:
+                Instmeta["AQDPressureCal"] = row[38:]
 
-    f.close()
+        bd = []
+        bdv = []
+        while "Data file format" not in row:
+            row = f.readline().rstrip()
+            # avoid the header rule line
+            if (
+                "-" not in row
+                and row != ""
+                and row != "Data file format"
+                and "Beam" not in row
+                and "Distances" not in row
+            ):
+                bd.append(float(row.split()[1]))
+                if hr:
+                    bdv.append(float(row.split()[2]))
+
+        if not hr:
+            Instmeta["AQDCCD"] = np.array(bd)  # CCD = Cell Center Distance
+        else:
+            Instmeta["AQDCCD"] = np.array(bdv)  # CCD = Cell Center Distance
+            Instmeta["AQDCCDBEAM"] = np.array(bd)  # CCD = Cell Center Distance
+
+        # infer some things based on the Aquadopp brochure
+        if Instmeta["AQDFrequency"] == 400:
+            Instmeta["AQDBeamWidth"] = 3.7
+        elif Instmeta["AQDFrequency"] == 600:
+            Instmeta["AQDBeamWidth"] = 3.0
+        elif Instmeta["AQDFrequency"] == 1000:
+            Instmeta["AQDBeamWidth"] = 3.4
+        elif Instmeta["AQDFrequency"] == 2000:
+            Instmeta["AQDBeamWidth"] = 1.7
+        else:
+            Instmeta["AQDBeamWidth"] = np.nan
+
+        Instmeta["AQDBeamPattern"] = "convex"
+        Instmeta["AQDBeamAngle"] = 25
 
     return Instmeta
 
@@ -1492,17 +1474,13 @@ def ds_add_attrs(ds, waves=False, hr=False, inst_type="AQD"):
     )
 
     if "magnetic_variation_at_site" in ds.attrs:
-        ds["Hdg_1215"].attrs["note"] = (
-            "Heading is degrees true. Converted "
-            "from magnetic with magnetic variation"
-            " of %f." % ds.attrs["magnetic_variation_at_site"]
-        )
+        ds["Hdg_1215"].attrs[
+            "note"
+        ] = f"Heading is degrees true. Converted from magnetic with magnetic variation of {ds.attrs['magnetic_variation_at_site']}."
     elif "magnetic_variation" in ds.attrs:
-        ds["Hdg_1215"].attrs["note"] = (
-            "Heading is degrees true. Converted "
-            "from magnetic with magnetic variation"
-            " of %f." % ds.attrs["magnetic_variation"]
-        )
+        ds["Hdg_1215"].attrs[
+            "note"
+        ] = f"Heading is degrees true. Converted from magnetic with magnetic variation of {ds.attrs['magnetic_variation']}."
 
     ds["Ptch_1216"].attrs.update(
         {
@@ -1785,9 +1763,11 @@ def ds_checksum_check(ds):
     if np.any(ds["Checksum"] == 1):
         warn = True
 
-    if "AQDNumberOfChecksumErrors" in ds.attrs:
-        if ds.attrs["AQDNumberOfChecksumErrors"] != 0:
-            warn = True
+    if (
+        "AQDNumberOfChecksumErrors" in ds.attrs
+        and ds.attrs["AQDNumberOfChecksumErrors"] != 0
+    ):
+        warn = True
 
     if warn:
         warnings.warn(
