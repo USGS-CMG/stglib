@@ -50,7 +50,7 @@ def mat2cdf(metadata):
 
     with ProgressBar():
 
-        delayed_obj.compute()
+        delayed_obj.compute(scheduler="synchronous")
 
     print(f"Finished writing data to {cdf_filename}")
 
@@ -63,7 +63,7 @@ def cdf2nc(cdf_filename, atmpres=False):
         chunksizes = dict(zip(ds.attrs["chunks"][::2], ds.attrs["chunks"][1::2]))
         ds.close()
         # make sure values are type int, needed because they are written out to global attribute in -raw.cdf file they are str
-        for key in chunksizes:
+        for key in chunksizes:  # noqa: PLC0206
             if isinstance(chunksizes[key], str):
                 chunksizes[key] = int(chunksizes[key])
         print(f"Using user specified chunksizes = {chunksizes}")
@@ -262,7 +262,7 @@ def abs_rename(ds):
         "abs_data": "abs",
     }
 
-    for v in varnames:
+    for v in varnames:  # noqa: PLC0206
         if v in ds:
             ds = ds.rename({v: varnames[v]})
 
@@ -296,9 +296,7 @@ def scale_vars(ds):
     if p1offset != 0 or p1scale != 1 or convert != 1:
         ds["Pressure"] = ((ds["Pressure"] - (p1offset)) * convert) * p1scale
 
-        txt = "Pressure data corrected using an offset of {} Bars and scale factor of {}. {}".format(
-            p1offset, p1scale, converttxt
-        )
+        txt = f"Pressure data corrected using an offset of {p1offset} Bars and scale factor of {p1scale}. {converttxt}"
 
         ds = utils.insert_note(ds, "Pressure", txt)
         ds = utils.insert_history(ds, txt)
@@ -317,9 +315,7 @@ def scale_vars(ds):
     if toffset != 0 or tscale != 1:
         ds["Tx_1211"] = (ds["Tx_1211"] - toffset) * tscale
 
-        txt = "Temperature data corrected using an offset of {} Celsius and scale factor of {}.".format(
-            toffset, tscale
-        )
+        txt = f"Temperature data corrected using an offset of {toffset} Celsius and scale factor of {tscale}."
 
         ds = utils.insert_note(ds, "Tx_1211", txt)
         ds = utils.insert_history(ds, txt)
@@ -337,9 +333,7 @@ def scale_vars(ds):
 
     if boffset != 0 or bscale != 1:
         ds["Battery"] = (ds["Battery"] - boffset) * bscale
-        txt = "Battery data corrected using an offset of {} V and scale factor of {}.".format(
-            boffset, bscale
-        )
+        txt = f"Battery data corrected using an offset of {boffset} V and scale factor of {bscale}."
 
         ds = utils.insert_note(ds, "Battery", txt)
         ds = utils.insert_history(ds, txt)
@@ -455,9 +449,8 @@ def add_brange_abss(ds, var):
         # Find valid coordinate dimensions for dataset
         vdim = None
         for k in ds.abs.dims:
-            if "axis" in ds[k].attrs:
-                if ds[k].attrs["axis"] == "Z":
-                    vdim = k
+            if "axis" in ds[k].attrs and ds[k].attrs["axis"] == "Z":
+                vdim = k
 
         if vdim is not None and vdim != "bindist":
 
@@ -560,7 +553,7 @@ def create_nc(ds):
 
     with ProgressBar():
 
-        delayed_obj.compute()
+        delayed_obj.compute(scheduler="synchronous")
 
     utils.check_compliance(nc_burst_filename, conventions=ds.attrs["Conventions"])
 
@@ -577,7 +570,7 @@ def create_average_nc(ds):
     delayed_obj = ds.to_netcdf(nc_averaged_filename, compute=False)
 
     with ProgressBar():
-        delayed_obj.compute()
+        delayed_obj.compute(scheduler="synchronous")
 
     utils.check_compliance(nc_averaged_filename, conventions=ds.attrs["Conventions"])
 
