@@ -51,7 +51,7 @@ We have plans to support:
    install
    overview
    config
-   Processing data with runots.py (use this!) <runots>
+   Processing data with runots (use this!) <runots>
    atmos
    waves
 

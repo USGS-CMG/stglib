@@ -1,8 +1,8 @@
-Processing data with runots.py
-******************************
+Processing data with runots
+***************************
 
 .. warning::
-   Because of quirks in Python packaging, currently ``runots`` is called by two different names depending on platform. On Windows, call it as ``runots.exe``. On macOS/Linux, call it as ``runots.py`` as described here. This inconsistency will be fixed in a future stglib release.
+   Because of quirks in Python packaging, you must run ``runots`` via two different names depending on platform. On Windows, run it as ``runots.exe``. On macOS/Linux, run it as ``runots.py`` as described here. This inconsistency will be fixed in a future stglib release.
 
 Data are processed using the umbrella run script ``runots.py``. With this script the user specifies the instrument and step to be applied to the data.
 
