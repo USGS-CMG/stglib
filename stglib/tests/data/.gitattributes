@@ -109,4 +109,4 @@ MAU23M3B_burst_sample.csv filter=lfs diff=lfs merge=lfs -text
 Site3_Deploy1_06-30-2025/Site3_Deploy1_06-30-2025_data.txt filter=lfs diff=lfs merge=lfs -text
 Site3_Deploy1_06-30-2025/Site3_Deploy1_06-30-2025_events.txt filter=lfs diff=lfs merge=lfs -text
 Site3_Deploy1_06-30-2025/Site3_Deploy1_06-30-2025_metadata.txt filter=lfs diff=lfs merge=lfs -text
-
+sofar/** filter=lfs diff=lfs merge=lfs -text

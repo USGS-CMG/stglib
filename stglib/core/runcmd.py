@@ -463,6 +463,27 @@ def runwvswad2cdf(args=None):
     stglib.aqd.wvswad2cdf.wad_to_cdf(metadata)
 
 
+def runsofarcsv2cdf(args=None):
+    if not args:
+        args = stglib.cmd.inst2cdf_parser(
+            "Convert Sofar Spotter csv exports to raw .cdf format. Run this script from the directory containing Spotter csv files."
+        ).parse_args()
+
+    metadata = get_metadata(args)
+
+    stglib.sofar.csv_to_cdf(metadata)
+
+
+def runsofarcdf2nc(args=None):
+    if not args:
+        args = stglib.cmd.cdf2nc_parser(
+            "Convert raw Sofar Spotter .cdf format to processed .nc files",
+            atmpres=False,
+        ).parse_args()
+
+    run_cdf_to_nc(stglib.sofar.cdf_to_nc, args)
+
+
 def runmetcdf2nc(args=None):
     if not args:
         args = stglib.cmd.cdf2nc_parser(
@@ -589,6 +610,8 @@ _REGISTRY = {
     ("troll", "cdf2nc"): runtrollcdf2nc,
     ("met", "csv2cdf"): runmetcsv2cdf,
     ("met", "cdf2nc"): runmetcdf2nc,
+    ("sofar", "csv2cdf"): runsofarcsv2cdf,
+    ("sofar", "cdf2nc"): runsofarcdf2nc,
     ("son", "raw2cdf"): lambda args: stglib.son.raw2cdf.file81R_to_cdf(
         get_metadata(args)
     ),

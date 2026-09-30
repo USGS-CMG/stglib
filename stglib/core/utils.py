@@ -70,7 +70,7 @@ def check_compliance(nc_file, conventions="CF-1.9"):
         print(f.read())
 
 
-def clip_ds(ds, wvs=False):
+def clip_ds(ds, wvs=False, time="time"):
     """
     Clip an xarray Dataset from metadata, either via good_ens or
     Deployment_date and Recovery_date.
@@ -81,12 +81,12 @@ def clip_ds(ds, wvs=False):
 
     print(
         "first burst in full file: {}, idx {}".format(
-            ds["time"].min().values, np.argmin(ds["time"].values)
+            ds[time].min().values, np.argmin(ds[time].values)
         )
     )
     print(
         "last burst in full file: {}, idx {}".format(
-            ds["time"].max().values, np.argmax(ds["time"].values)
+            ds[time].max().values, np.argmax(ds[time].values)
         )
     )
 
@@ -102,7 +102,7 @@ def clip_ds(ds, wvs=False):
         for n in range(0, len(good_ens), 2):
             goods.append(np.arange(good_ens[n], good_ens[n + 1]))
         goods = np.hstack(goods)
-        ds = ds.isel(time=goods)
+        ds = ds.isel({time: goods})
 
         histtext = f"Data clipped using good_ens values of {good_ens!s}."
 
@@ -113,7 +113,7 @@ def clip_ds(ds, wvs=False):
 
         goods = np.arange(good_ens[0], good_ens[1])
 
-        ds = ds.isel(time=goods)
+        ds = ds.isel({time: goods})
 
         histtext = f"Data clipped using good_ens_wvs values of {good_ens!s}."
 
@@ -126,8 +126,8 @@ def clip_ds(ds, wvs=False):
         goods = []
 
         for n in range(0, len(good_dates), 2):
-            toappend = (ds.time > np.datetime64(good_dates[n])) & (
-                ds.time <= np.datetime64(good_dates[n + 1])
+            toappend = (ds[time] > np.datetime64(good_dates[n])) & (
+                ds[time] <= np.datetime64(good_dates[n + 1])
             )
             where = np.where(toappend)[0]
             print(f"{good_dates[n]=}, {where.min()=}")
@@ -135,7 +135,7 @@ def clip_ds(ds, wvs=False):
             goods.append(toappend)
 
         goods = np.any(goods, axis=0)
-        ds = ds.isel(time=goods)
+        ds = ds.isel({time: goods})
 
         # where = np.where(
         #     (ds["time"].values >= np.datetime64(ds.attrs["good_dates"][0]))
@@ -154,7 +154,9 @@ def clip_ds(ds, wvs=False):
     elif "Deployment_date" in ds.attrs and "Recovery_date" in ds.attrs:
         # we clip by the times in/out of water as specified in the metadata
 
-        ds = ds.sel(time=slice(ds.attrs["Deployment_date"], ds.attrs["Recovery_date"]))
+        ds = ds.sel(
+            {time: slice(ds.attrs["Deployment_date"], ds.attrs["Recovery_date"])}
+        )
 
         histtext = (
             "Data clipped using Deployment_date of {} and Recovery_date of {}."
@@ -169,11 +171,11 @@ def clip_ds(ds, wvs=False):
         print("Did not clip data; no values specified in metadata")
 
     try:
-        print("first burst in trimmed file:", ds["time"].min().values)
-        print("last burst in trimmed file:", ds["time"].max().values)
+        print("first burst in trimmed file:", ds[time].min().values)
+        print("last burst in trimmed file:", ds[time].max().values)
     except ValueError as e:
         e.add_note(
-            "No valid time values in trimmed dataset. Are you sure you sure you specified Deployment and Recovery dates correctly?"
+            f"No valid {time} values in trimmed dataset. Are you sure you sure you specified Deployment and Recovery dates correctly?"
         )
         raise
 

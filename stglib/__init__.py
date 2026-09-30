@@ -21,6 +21,7 @@ from . import (
     rsk,
     sg,
     sig,
+    sofar,
     son,
     tb,
     tcm,

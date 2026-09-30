@@ -31,6 +31,7 @@ Currently, this package has at least partial support for:
 - EofE ECHOLOGGER altimeters
 - SBE 37 Microcat
 - SBE 26plus Seagauge
+- Sofar Spotter wave buoys
 - TruBlue pressure sensors
 - AQUAscat1000R
 - Imagenex Sonar
@@ -74,6 +75,7 @@ We have plans to support:
    iq
    sbe
    lisst
+   sofar
    rdi
    tb
    met

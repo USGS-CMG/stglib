@@ -544,3 +544,21 @@ def mar_nc_burst(nc_file):
 def test_mar_burst():
     mar_raw_burst("gatts_MAU23M3B_burst.txt", "MAU23M3B01_burst.yaml")
     mar_nc_burst("mar_burst_ex-raw.cdf")
+
+
+def sofar_raw(glob_att, config_yaml):
+    run_script("runots.py", "sofar", "csv2cdf", glob_att, config_yaml)
+
+
+def sofar_nc(nc_file):
+    run_script("runots.py", "sofar", "cdf2nc", nc_file)
+
+
+def test_sofar():
+    if not Path("stglib/tests/data/sofar/bulkparameters.csv").is_file():
+        with zipfile.ZipFile(
+            "stglib/tests/data/sofar/sofar_test_data.zip", "r"
+        ) as zip_ref:
+            zip_ref.extractall("stglib/tests/data/sofar/")
+    sofar_raw("gatts_sofartest.txt", "config_sofartest.yaml")
+    sofar_nc("stglibtestsofar-raw.cdf")

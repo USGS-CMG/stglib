@@ -385,3 +385,7 @@ Marotte Tilt Current Meter
 - ``burst_interval``: programmed burst interval in seconds for BURST sample mode data
 - ``burst_duration``: programmed burst duration in seconds for BURST sample mode data. Data will be averaged over the full burst by default unless an average_duration is provided to take the mean over a smaller subsample.
 - ``correct_mag_var``: "true" to apply a magnetic variation correction. If the magnetic variation correction was already applied in the sensor software, set to "false".
+
+Sofar Spotter
+-------------
+- ``basedir``: path to the directory containing the processed Sofar data
