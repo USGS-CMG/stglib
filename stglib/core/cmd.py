@@ -48,16 +48,28 @@ def addcdf2nc(instsp, description="Convert raw .cdf to clean .nc"):
     )
 
 
-def addnc2waves(instsp):
-    instsp.add_parser("nc2waves", parents=[nc2waves_parser()], add_help=False)
+def addnc2waves(instsp, description="Convert clean .nc to wave-statistics .nc"):
+    instsp.add_parser(
+        "nc2waves",
+        parents=[nc2waves_parser()],
+        add_help=False,
+        description=description,
+    )
 
 
-def addnc2xy(instsp):
-    instsp.add_parser("nc2xy", parents=[nc2xy_parser()], add_help=False)
+def addnc2xy(instsp, description="Convert polar sonar .nc to cartesian coordinates"):
+    instsp.add_parser(
+        "nc2xy", parents=[nc2xy_parser()], add_help=False, description=description
+    )
 
 
-def addnc2diwasp(instsp):
-    instsp.add_parser("nc2diwasp", parents=[nc2diwasp_parser()], add_help=False)
+def addnc2diwasp(instsp, description="Convert clean .nc to DIWASP wave-statistics .nc"):
+    instsp.add_parser(
+        "nc2diwasp",
+        parents=[nc2diwasp_parser()],
+        add_help=False,
+        description=description,
+    )
 
 
 def addinst2cdf(instsp, action, description="Convert instrument data to raw .cdf"):
