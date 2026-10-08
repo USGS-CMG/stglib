@@ -1,5 +1,6 @@
 import math
 
+import dask
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -65,6 +66,13 @@ def cdf_to_nc(cdf_filename):
     Load a raw .cdf file and generate a processed .nc file
     """
 
+    # Force the single-threaded (synchronous) dask scheduler to avoid CI deadlock
+    # This should not be a major real-world performance detriment.
+    with dask.config.set(scheduler="synchronous"):
+        return _cdf_to_nc(cdf_filename)
+
+
+def _cdf_to_nc(cdf_filename):
     # Load raw .cdf data
     ds = xr.open_dataset(cdf_filename, chunks={"time": 300000})
 
@@ -119,7 +127,9 @@ def cdf_to_nc(cdf_filename):
     print("Writing cleaned/trimmed data to .nc file")
     nc_filename = ds.attrs["filename"] + "b.nc"
 
-    ds.to_netcdf(nc_filename, unlimited_dims=["time"])
+    # Use the synchronous dask scheduler for the write to avoid CI deadlock
+    delayed_obj = ds.to_netcdf(nc_filename, unlimited_dims=["time"], compute=False)
+    delayed_obj.compute(scheduler="synchronous")
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
 
     print(f"Done writing netCDF file {nc_filename}")
@@ -136,16 +146,13 @@ def cdf_to_nc(cdf_filename):
 
     elif (
         ds.attrs["sample_mode"].upper() == "BURST"
-        and ds.attrs["average_duration"] not in ds.attrs
+        and "average_duration" not in ds.attrs
     ):
 
         # Average entire burst
         ds_avg = ds.mean(dim="sample")
 
-    elif (
-        ds.attrs["sample_mode"].upper() == "BURST"
-        and ds.attrs["average_duration"] in ds.attrs
-    ):
+    elif ds.attrs["sample_mode"].upper() == "BURST" and "average_duration" in ds.attrs:
 
         # Get number of samples to average per burst
         samp_per_burst = int(ds.attrs["average_duration"] * ds.attrs["sample_rate"])
@@ -181,7 +188,11 @@ def cdf_to_nc(cdf_filename):
         print("Writing averaged data to .nc file")
         nc_filename = ds_avg.attrs["filename"] + "b-a.nc"
 
-        ds_avg.to_netcdf(nc_filename, unlimited_dims=["time"])
+        # Use the synchronous dask scheduler to avoid CI deadlock
+        delayed_obj = ds_avg.to_netcdf(
+            nc_filename, unlimited_dims=["time"], compute=False
+        )
+        delayed_obj.compute(scheduler="synchronous")
         utils.check_compliance(nc_filename, conventions=ds_avg.attrs["Conventions"])
 
         print(f"Done writing netCDF file {nc_filename}")
