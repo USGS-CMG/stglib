@@ -562,3 +562,16 @@ def test_sofar():
             zip_ref.extractall("stglib/tests/data/sofar/")
     sofar_raw("gatts_sofartest.txt", "config_sofartest.yaml")
     sofar_nc("stglibtestsofar-raw.cdf")
+
+
+def rgtroll_raw(glob_att, config_yaml):
+    run_script("runots.py", "rgtroll", "csv2cdf", glob_att, config_yaml)
+
+
+def rgtroll_nc(nc_file):
+    run_script("runots.py", "rgtroll", "cdf2nc", nc_file)
+
+
+def test_rgtroll():
+    rgtroll_raw("rgtroll/gatts.txt", "rgtroll/config.yaml")
+    rgtroll_nc("GB1020250903rgt-raw.cdf")
