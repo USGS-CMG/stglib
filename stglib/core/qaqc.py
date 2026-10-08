@@ -187,16 +187,18 @@ def trim_med_diff(ds, var):
                     kernel_size = ds.attrs["kernel_size"]
                     kernel_size[1] = int(kernel_size[1])
                 else:
-                    # if not correct size and inputs, warn user and skip tim_med_diff
+                    # if not correct size and inputs, warn user and skip trim_med_diff
                     warnings.warn(
                         "kernel_size not inputted correctly in yaml, cannot apply med_diff. Make sure kernel_size = ['dim', kernel size]. Example kernel_size: ['time', 5]."
                     )
+                    return ds
 
             else:
                 # if not correct size and inputs, warn user and skip trim_med_diff
                 warnings.warn(
                     "kernel_size not inputted correctly in yaml, cannot apply med_diff. Make sure kernel_size = ['dim', kernel size]. Example kernel_size: ['time', 5]."
                 )
+                return ds
 
         else:
             # if no kernel_size specified, default to using 5 point window over "sample" or "time" dim, depending if burst or continuous data
@@ -260,8 +262,7 @@ def trim_bad_ens(ds, var):
         inc = np.arange(0, len(ds.attrs[var + "_bad_ens"]), 2)
         for n in inc:
             print(
-                "%s: Trimming using bad_ens %s"
-                % (var, str(ds.attrs[var + "_bad_ens"][n : n + 2]))
+                f"{var}: Trimming using bad_ens {ds.attrs[var + '_bad_ens'][n : n + 2]!s}"
             )
             if isinstance(ds.attrs[var + "_bad_ens"][n], str):
                 bads = (ds["time"] >= np.datetime64(ds.attrs[var + "_bad_ens"][n])) & (
@@ -277,9 +278,9 @@ def trim_bad_ens(ds, var):
                 ] = True
                 ds[var][bads] = np.nan
 
-            affected = bads.sum()
+            affected = int(np.sum(bads))
 
-            notetxt = f"Data clipped using bad_ens values of {ds.attrs[var + '_bad_ens']}; {affected.values} values affected. "
+            notetxt = f"Data clipped using bad_ens values of {ds.attrs[var + '_bad_ens']}; {affected} values affected. "
 
             ds = utils.insert_note(ds, var, notetxt)
 
@@ -303,9 +304,7 @@ def trim_bad_ens_indiv(ds, var):
                 bads[x] = True
                 ds[var] = ds[var].where(~bads)
 
-        notetxt = "Data clipped using bad_ens_indiv values of %s. " % (
-            str(ds.attrs[var + "_bad_ens_indiv"])
-        )
+        notetxt = f"Data clipped using bad_ens_indiv values of {ds.attrs[var + '_bad_ens_indiv']!s}. "
 
         ds = utils.insert_note(ds, var, notetxt)
 
@@ -435,7 +434,7 @@ def trim_fliers(ds, var):
                 cond_burst = find_fliers(ds_ma)
 
                 # insert bool array of each burst into full multidimensional bool array (cond)
-                cond.loc[dict(time=k)] = cond_burst
+                cond.loc[{"time": k}] = cond_burst
 
         else:
             warnings.warn(
@@ -638,8 +637,7 @@ def trim_std_ratio(ds, var):
     if var + "_std_ratio" in ds.attrs:
         if var + "_std" in ds.data_vars:  # check to see that std var exists
             print(
-                "%s: Trimming using standard deviation ratio of %f"
-                % (var, ds.attrs[var + "_std_ratio"])
+                f"{var}: Trimming using standard deviation ratio of {ds.attrs[var + '_std_ratio']}"
             )
 
             varstd = var + "_std"

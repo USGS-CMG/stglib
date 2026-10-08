@@ -156,3 +156,53 @@ class TestClock(unittest.TestCase):
         assert result["time"][-1] == origtime[-1] - np.timedelta64(
             self.ds.attrs["ClockDrift"], "s"
         )
+
+
+class TestSpeedDirection:
+    def test_spd2uv_east(self):
+        u, v = stglib.utils.spd2uv(1.0, 90.0)
+        np.testing.assert_allclose(u, 1.0)
+        np.testing.assert_allclose(v, 0.0, atol=1e-12)
+
+    def test_spd2uv_north(self):
+        u, v = stglib.utils.spd2uv(1.0, 0.0)
+        np.testing.assert_allclose(u, 0.0, atol=1e-12)
+        np.testing.assert_allclose(v, 1.0)
+
+    def test_uv2spd_east(self):
+        speed, heading = stglib.utils.uv2spd(1.0, 0.0)
+        np.testing.assert_allclose(speed, 1.0)
+        np.testing.assert_allclose(heading, 90.0)
+
+    def test_uv2spd_north(self):
+        speed, heading = stglib.utils.uv2spd(0.0, 1.0)
+        np.testing.assert_allclose(speed, 1.0)
+        np.testing.assert_allclose(heading, 0.0)
+
+    def test_spd_uv_roundtrip(self):
+        speed = np.array([0.5, 1.0, 2.5])
+        heading = np.array([15.0, 130.0, 300.0])
+        u, v = stglib.utils.spd2uv(speed, heading)
+        speed2, heading2 = stglib.utils.uv2spd(u, v)
+        np.testing.assert_allclose(speed2, speed)
+        np.testing.assert_allclose(heading2, heading)
+
+
+class TestCartPol:
+    def test_cart2pol_known_point(self):
+        rho, phi = stglib.utils.cart2pol(1.0, 1.0)
+        np.testing.assert_allclose(rho, np.sqrt(2.0))
+        np.testing.assert_allclose(phi, np.pi / 4)
+
+    def test_pol2cart_known_point(self):
+        x, y = stglib.utils.pol2cart(1.0, np.pi / 2)
+        np.testing.assert_allclose(x, 0.0, atol=1e-12)
+        np.testing.assert_allclose(y, 1.0)
+
+    def test_cart_pol_roundtrip(self):
+        x = np.array([1.0, -2.0, 3.0, 0.0])
+        y = np.array([2.0, 1.0, -1.0, 4.0])
+        rho, phi = stglib.utils.cart2pol(x, y)
+        x2, y2 = stglib.utils.pol2cart(rho, phi)
+        np.testing.assert_allclose(x2, x, atol=1e-12)
+        np.testing.assert_allclose(y2, y, atol=1e-12)
