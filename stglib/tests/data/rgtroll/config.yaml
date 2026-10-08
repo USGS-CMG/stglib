@@ -1,0 +1,14 @@
+MOORING: "10"
+Field_Activity_Number: "2025-316-FA"
+Deployment_FAN: "25CCT01"
+Recovery_FAN: "25CCT02"
+latitude: 30.377957
+longitude: -88.411419
+initial_instrument_height: 0.14
+initial_instrument_height_units: "meters above seabed"
+basefile: "GB_25CCT01_Site10_688456_2025-12-03_14-52-55-502"
+filename: "GB1020250903rgt"
+serial_number: 688456
+WATER_DEPTH: 0.47
+WATER_DEPTH_NOTE: "meters"
+ClockError: -14400

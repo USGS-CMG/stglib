@@ -110,3 +110,4 @@ Site3_Deploy1_06-30-2025/Site3_Deploy1_06-30-2025_data.txt filter=lfs diff=lfs m
 Site3_Deploy1_06-30-2025/Site3_Deploy1_06-30-2025_events.txt filter=lfs diff=lfs merge=lfs -text
 Site3_Deploy1_06-30-2025/Site3_Deploy1_06-30-2025_metadata.txt filter=lfs diff=lfs merge=lfs -text
 sofar/** filter=lfs diff=lfs merge=lfs -text
+rgtroll/GB_25CCT01_Site10_688456_2025-12-03_14-52-55-502.csv filter=lfs diff=lfs merge=lfs -text

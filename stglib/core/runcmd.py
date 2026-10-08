@@ -382,6 +382,24 @@ def runtrollcsv2cdf(args=None):
 
     stglib.troll.csv_to_cdf(metadata)
 
+def runrgtrollcdf2nc(args=None):
+    if not args:
+        args = stglib.cmd.cdf2nc_parser(
+            "Convert raw Rugged TROLL .cdf format to processed .nc files", atmpres=False
+        ).parse_args()
+
+    run_cdf_to_nc(stglib.rgtroll.cdf_to_nc, args)
+
+
+def runrgtrollcsv2cdf(args=None):
+    if not args:
+        args = stglib.cmd.inst2cdf_parser(
+            "Convert Rugged TROLL .csv file to raw .cdf format. Run this script from the directory containing .csv file."
+        ).parse_args()
+
+    metadata = get_metadata(args)
+
+    stglib.rgtroll.csv_to_cdf(metadata)
 
 def runveccdf2nc(args=None):
     if not args:
@@ -608,6 +626,8 @@ _REGISTRY = {
     ("tcm", "cdf2nc"): runtcmcdf2nc,
     ("troll", "csv2cdf"): runtrollcsv2cdf,
     ("troll", "cdf2nc"): runtrollcdf2nc,
+    ("rgtroll", "csv2cdf"): runrgtrollcsv2cdf,
+    ("rgtroll", "cdf2nc"): runrgtrollcdf2nc,
     ("met", "csv2cdf"): runmetcsv2cdf,
     ("met", "cdf2nc"): runmetcdf2nc,
     ("sofar", "csv2cdf"): runsofarcsv2cdf,

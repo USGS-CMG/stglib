@@ -203,6 +203,10 @@ def runots_parser():
     addinst2cdf(instsp, "csv2cdf")
     addcdf2nc(instsp)
 
+    instsp = add_instrument(subparsers, "rgtroll", "RuggedTROLL")
+    addinst2cdf(instsp, "csv2cdf")
+    addcdf2nc(instsp)
+
     instsp = add_instrument(subparsers, "vec", "Nortek Vector")
     addinst2cdf(instsp, "dat2cdf")
     addcdf2nc(instsp)

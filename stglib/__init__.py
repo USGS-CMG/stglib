@@ -26,6 +26,7 @@ from . import (
     tb,
     tcm,
     troll,
+    rgtroll,
     vec,
 )
 from .aqd import aqdutils

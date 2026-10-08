@@ -1,0 +1,15 @@
+title; Oceanographic time-series data collected at Grand Bay estuary
+AGENCY; U.S. Geological Survey (USGS)
+CENTER; St. Petersburg Coastal and Marine Science Center
+PROGRAM; Coastal and Marine Hazards and Resources Program
+PROJECT; Grand Bay Subtidal Reef Project
+WATER_MASS; Grand Bay National Estuarine Research Reserve
+SITE; GB
+platform_type; Tied to one 45-lb weight
+DATA_TYPE; TIME
+DATA_SUBTYPE; MOORED
+COORD_SYSTEM; GEOGRAPHIC
+Conventions; CF-1.11
+VAR_FILL; NaN
+Deployment_date; 2025-09-03 23:00:00
+Recovery_date; 2025-12-02 12:00:00
