@@ -66,6 +66,8 @@ def nc_to_waves(nc_filename, salwtemp=None):
 
     ds = utils.trim_wp_ratio(ds)
 
+    ds = qaqc.call_qaqc(ds)
+
     # Add attrs
     ds = utils.ds_add_wave_attrs(ds)
 
@@ -254,16 +256,16 @@ def make_wave_bursts(ds):
 
 def drop_unused_dims(ds):
     """only keep dims that will be in the final files"""
-    thedims = [
+    thedims = {
         "frequency",
         "latitude",
         "longitude",
         "z",
         "depth",
-    ]
+    }
+
     for v in ds.data_vars:
-        for x in ds[v].dims:
-            thedims.append(x)
+        thedims.update(ds[v].dims)
 
     for x in ds.dims:
         if x not in thedims:
