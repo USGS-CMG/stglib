@@ -112,10 +112,11 @@ def cdf_to_nc(
                 row_start[p] = row_start[p - 1] + ds.row_size[p - 1]
         ds["row_start"].values = row_start
 
+        ds = create_profile_z(ds)
+
     # if we are dealing with continuous instruments, drop sample since it is a singleton dimension
-    if "sample" in ds:
-        if len(ds["sample"]) == 1:
-            ds = ds.squeeze(dim="sample")
+    if "sample" in ds and len(ds["sample"]) == 1:
+        ds = ds.squeeze(dim="sample")
 
     if "obstime" in ds:
         if utils.check_time_fits_in_int32(ds, "obstime"):
@@ -186,8 +187,8 @@ def atmos_correct_profile(ds, atmpres):
     # apply the correction for each profile in turn. Is there a better way to do this?
     ds["P_1ac"] = xr.full_like(ds["P_1"], np.nan)
     for profile in ds.profile:
-        ds["P_1ac"].loc[dict(obs=get_slice(ds, profile))] = (
-            ds["P_1"].loc[dict(obs=get_slice(ds, profile))]
+        ds["P_1ac"].loc[{"obs": get_slice(ds, profile)}] = (
+            ds["P_1"].loc[{"obs": get_slice(ds, profile)}]
             - met["atmpres"].sel(time=ds["time"].sel(profile=profile)).values
             - met["atmpres"].offset
         )
@@ -209,6 +210,26 @@ def atmos_correct_profile(ds, atmpres):
     return ds
 
 
+def create_profile_z(ds):
+    """Create vertical (Z) coordinate for profile data using pressure"""
+
+    pvar = "P_1ac"
+    if pvar not in ds:
+        print(f"{pvar} not found; cannot set profile vertical coordinate.")
+        return ds
+
+    ds[pvar].attrs["axis"] = "Z"
+    ds[pvar].attrs["positive"] = "down"
+    ds = ds.set_coords(pvar)
+
+    ds = utils.insert_history(ds, f"Set {pvar} as the vertical (Z) coordinate")
+
+    if "obstime" in ds and "obstime" not in ds.coords:
+        ds = ds.set_coords("obstime")
+
+    return ds
+
+
 def do_split_profiles(ds):
     # how many zeros to pad for the filenames
     max_profile_len = len(str(ds.profile.max().values))
@@ -221,9 +242,8 @@ def do_split_profiles(ds):
 
         allnan = True
         for v in dss.data_vars:
-            if "obs" in dss[v].coords:
-                if not np.all(dss[v].isnull()):
-                    allnan = False
+            if "obs" in dss[v].coords and not np.all(dss[v].isnull()):
+                allnan = False
 
         dss = utils.insert_history(dss, f"Processed to individual profile #{profile}")
 
@@ -255,7 +275,7 @@ def trim_min(ds, var):
         else:
             ds[var][ds[var] < ds.attrs[var + "_min"]] = np.nan
 
-        notetxt = "Values filled where less than %f units. " % ds.attrs[var + "_min"]
+        notetxt = f"Values filled where less than {ds.attrs[var + '_min']:f} units. "
 
         ds = utils.insert_note(ds, var, notetxt)
 
@@ -421,7 +441,7 @@ def profile_clip_ds(ds):
 
         ds = ds.sel(profile=goods, obs=goodobs)
 
-        histtext = "Data clipped using good_ens values of {}.".format(str(good_ens))
+        histtext = f"Data clipped using good_ens values of {good_ens!s}."
 
         ds = utils.insert_history(ds, histtext)
 

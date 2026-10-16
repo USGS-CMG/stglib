@@ -8,7 +8,7 @@ import sqlite3
 import sys
 import warnings
 
-import gsw as gsw
+import gsw
 import netCDF4
 import numpy as np
 import pandas as pd
@@ -21,10 +21,7 @@ from . import filter
 
 
 def is_cf(ds):
-    if ("Conventions" in ds.attrs) and ("CF" in ds.attrs["Conventions"]):
-        return True
-    else:
-        return False
+    return ("Conventions" in ds.attrs) and ("CF" in ds.attrs["Conventions"])
 
 
 def ensure_cf(ds):
@@ -41,8 +38,11 @@ def ensure_cf(ds):
     return ds
 
 
-def check_compliance(nc_file, conventions="CF-1.9"):
+def check_compliance(nc_file, conventions=None):
     from compliance_checker.runner import CheckSuite, ComplianceChecker
+
+    if conventions is None:
+        conventions = stglib.__cfmax__
 
     check_suite = CheckSuite()
     check_suite.load_all_available_checkers()
@@ -57,7 +57,7 @@ def check_compliance(nc_file, conventions="CF-1.9"):
         f"*** Checking CF compliance. Displaying results of compliance checker below (also saved in {output_filename})."
     )
 
-    return_value, errors = ComplianceChecker.run_checker(
+    ComplianceChecker.run_checker(
         str(nc_file),
         checker_names,
         verbose,
@@ -80,14 +80,10 @@ def clip_ds(ds, wvs=False, time="time"):
     """
 
     print(
-        "first burst in full file: {}, idx {}".format(
-            ds[time].min().values, np.argmin(ds[time].values)
-        )
+        f"first burst in full file: {ds[time].min().values}, idx {np.argmin(ds[time].values)}"
     )
     print(
-        "last burst in full file: {}, idx {}".format(
-            ds[time].max().values, np.argmax(ds[time].values)
-        )
+        f"last burst in full file: {ds[time].max().values}, idx {np.argmax(ds[time].values)}"
     )
 
     # clip either by ensemble indices or by the deployment and recovery
@@ -373,10 +369,9 @@ def add_standard_names(ds):
             ds[k] = check_update_attrs(ds[k], "standard_name", standard_names[k])
             # ds[k].attrs["standard_name"] = standard_names[k]
 
-    if "Tx_1211" in ds:
-        if ds["Tx_1211"].attrs["units"] == "C":
-            ds["Tx_1211"].attrs["units"] = "degree_C"
-            ds["Tx_1211"].attrs["units_metadata"] = "temperature: on_scale"
+    if "Tx_1211" in ds and ds["Tx_1211"].attrs["units"] == "C":
+        ds["Tx_1211"].attrs["units"] = "degree_C"
+        ds["Tx_1211"].attrs["units_metadata"] = "temperature: on_scale"
 
     for n in [1, 2]:
         if f"AnalogInput{n}" in ds:
@@ -1008,45 +1003,42 @@ def shift_time(ds, timeshift, apply_clock_error=True, apply_clock_drift=True):
 
         if not timeshift.is_integer():
             warnings.warn(
-                "time offset of %.3f s was adjusted to %.f s for shifting time"
-                % (timeshift, int(timeshift))
+                f"time offset of {timeshift:.3f} s was adjusted to {int(timeshift)} s for shifting time"
             )
 
         histtext = f"Time shifted to middle of burst by {int(timeshift)} s."
 
         insert_history(ds, histtext)
 
-    if "ClockError" in ds.attrs and apply_clock_error:
-        if ds.attrs["ClockError"] != 0:
-            # back up attrs as these are lost in the process
-            attrsbak = ds["time"].attrs
-            # note negative on ds.attrs['ClockError']
-            ds["time"] = ds["time"] + np.timedelta64(-ds.attrs["ClockError"], "s")
-            ds["time"].attrs = attrsbak
+    if "ClockError" in ds.attrs and apply_clock_error and ds.attrs["ClockError"] != 0:
+        # back up attrs as these are lost in the process
+        attrsbak = ds["time"].attrs
+        # note negative on ds.attrs['ClockError']
+        ds["time"] = ds["time"] + np.timedelta64(-ds.attrs["ClockError"], "s")
+        ds["time"].attrs = attrsbak
 
-            histtext = "Time shifted by {:d} s from ClockError.".format(
-                -ds.attrs["ClockError"],
-            )
+        histtext = "Time shifted by {:d} s from ClockError.".format(
+            -ds.attrs["ClockError"],
+        )
 
-            insert_history(ds, histtext)
+        insert_history(ds, histtext)
 
-    if "ClockDrift" in ds.attrs and apply_clock_drift:
-        if ds.attrs["ClockDrift"] != 0:
-            # back up attrs as these are lost in the process
-            attrsbak = ds["time"].attrs
-            # note negative on ds.attrs['ClockDrift']
-            ds["time"] = ds["time"] + pd.to_timedelta(
-                np.linspace(0, -ds.attrs["ClockDrift"], len(ds["time"])), "s"
-            )
+    if "ClockDrift" in ds.attrs and apply_clock_drift and ds.attrs["ClockDrift"] != 0:
+        # back up attrs as these are lost in the process
+        attrsbak = ds["time"].attrs
+        # note negative on ds.attrs['ClockDrift']
+        ds["time"] = ds["time"] + pd.to_timedelta(
+            np.linspace(0, -ds.attrs["ClockDrift"], len(ds["time"])), "s"
+        )
 
-            ds["time"] = ds.time.dt.round("1s")
-            ds["time"].attrs = attrsbak
+        ds["time"] = ds.time.dt.round("1s")
+        ds["time"].attrs = attrsbak
 
-            histtext = "Time linearly interpolated by {} s using ClockDrift and rounded to the nearest second.\n".format(
-                -ds.attrs["ClockDrift"],
-            )
+        histtext = "Time linearly interpolated by {} s using ClockDrift and rounded to the nearest second.\n".format(
+            -ds.attrs["ClockDrift"],
+        )
 
-            insert_history(ds, histtext)
+        insert_history(ds, histtext)
 
     return ds
 
@@ -1258,28 +1250,27 @@ def create_z(ds):
         if depvar is not None:
             break
 
-    if depvar is None:
-        # only if we don't already have a sea_floor_depth_below_<X> specified above
-        if "D_3" in ds or "P_1ac" in ds:
-            # here we es
-            if "D_3" in ds:
-                v = "D_3"
-            elif "P_1ac" in ds:
-                v = "P_1ac"
+    # only if we don't already have a sea_floor_depth_below_<X> specified above
+    if depvar is None and ("D_3" in ds or "P_1ac" in ds):
+        # here we es
+        if "D_3" in ds:
+            v = "D_3"
+        elif "P_1ac" in ds:
+            v = "P_1ac"
 
-            if "bindist" in ds:
-                if ds.attrs["orientation"].upper() == "DOWN":
-                    depvar = np.nanmean(ds[v]) + bd
-                elif ds.attrs["orientation"].upper() == "UP":
-                    depvar = np.nanmean(ds[v]) - bd
-            else:
-                depvar = [np.nanmean(ds[v])]
+        if "bindist" in ds:
+            if ds.attrs["orientation"].upper() == "DOWN":
+                depvar = np.nanmean(ds[v]) + bd
+            elif ds.attrs["orientation"].upper() == "UP":
+                depvar = np.nanmean(ds[v]) - bd
+        else:
+            depvar = [np.nanmean(ds[v])]
 
-            # name = "sea_floor_depth_below_mean_sea_level"
-            longname = "depth below mean sea level from data"
+        # name = "sea_floor_depth_below_mean_sea_level"
+        longname = "depth below mean sea level from data"
 
-            if psh is not None:
-                depsenvar = [np.nanmean(ds[v])]
+        if psh is not None:
+            depsenvar = [np.nanmean(ds[v])]
 
     # Met station will not have WATER_DEPTH since it is not in the water
     if depvar is not None:
@@ -1380,7 +1371,7 @@ def add_delta_t(ds):
     if not deltat.is_integer():
         warnings.warn("DELTA_T is not an integer; casting as int in attrs")
 
-    ds.attrs["DELTA_T"] = int(round(deltat))
+    ds.attrs["DELTA_T"] = round(deltat)
 
     return ds
 
@@ -1545,7 +1536,7 @@ def check_fits_in_int32(ds, var):
 
 
 def check_time_fits_in_int32(ds, var):
-    num, units, calendar = xr.coding.times.encode_cf_datetime(ds[var])
+    num, _units, _calendar = xr.coding.times.encode_cf_datetime(ds[var])
     if np.nanmax(num) > (2**31 - 1):
         warnings.warn(
             f"32-bit integer overflow on {var}; setting encoding to i4 will fail"
@@ -1817,9 +1808,7 @@ def clip_ds_prf(ds):
     """
 
     # Find valid coordinate dimensions for dataset
-    coords = []
-    for k in ds.coords:
-        coords.append(k)
+    coords = list(ds.coords)
 
     if "good_bindist" in ds.attrs:
         if "bindist" in coords:
@@ -1918,7 +1907,7 @@ def make_vector_average_vars(ds, data_vars=None, dim=None):
                 attrsbak = ds[var].attrs
                 R = ds[var]
                 Rx, Ry = pol2cart(1, np.radians(R))
-                rho, phi = cart2pol(Rx.mean(dim=dim), Ry.mean(dim=dim))
+                _rho, phi = cart2pol(Rx.mean(dim=dim), Ry.mean(dim=dim))
                 dsVA[var] = np.degrees(phi)
                 dsVA[var].attrs = attrsbak
 
@@ -2020,7 +2009,7 @@ def turbidity_to_ssc(ds, turbvar):
     if f"{turbvar}_ssc_calibration" in ds.attrs:
         if turbvar not in ds:
             raise KeyError(
-                "SSC generation requested for {turbvar} but {turbvar} does not exist in Dataset"
+                f"SSC generation requested for {turbvar} but {turbvar} does not exist in Dataset"
             )
 
         coef = ds.attrs[f"{turbvar}_ssc_calibration"]

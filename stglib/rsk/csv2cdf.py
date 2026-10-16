@@ -46,6 +46,9 @@ def csv_to_cdf(metadata):
 
     ds = set_up_instrument_and_sampling_attrs(ds, meta)
 
+    # shift time before obstime is created
+    ds = utils.shift_time(ds, 0)
+
     is_profile = (
         (ds.attrs["sample_mode"].upper() == "CONTINUOUS")
         and ("featureType" in ds.attrs)
@@ -253,8 +256,6 @@ def csv_to_cdf(metadata):
         ds = ds.drop("timeold")
     """
 
-    ds = utils.shift_time(ds, 0)
-
     # configure file
     cdf_filename = ds.attrs["filename"] + "-raw.cdf"
 
@@ -263,7 +264,7 @@ def csv_to_cdf(metadata):
     else:
         ds.to_netcdf(cdf_filename, unlimited_dims=["time"])
 
-    print("Finished writing data to %s" % cdf_filename)
+    print(f"Finished writing data to {cdf_filename}")
 
     return ds
 
