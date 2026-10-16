@@ -38,6 +38,24 @@ def read_troll(filnam,skiprows,names):
     troll["time"] = pd.to_datetime(troll["DateTime"], format=date_time_format)
     troll.set_index("time", inplace=True)
 
+    # Remove duplicate timestamps (keep first occurrence)
+    duplicates = troll.index.duplicated(keep="first")
+    n_duplicates = duplicates.sum()
+
+    if n_duplicates > 0:
+        print(f"Removing {n_duplicates} duplicate timestamps")
+        print("Duplicate timestamps:")
+        print(troll.index[duplicates])
+
+        troll = troll.loc[~duplicates]
+
+    # Sort timestamps chronologically
+    if not troll.index.is_monotonic_increasing:
+        print("Sorting timestamps chronologically")
+        troll = troll.sort_index()
+
+    print(f"Total valid records: {len(troll)}")
+
     return xr.Dataset(troll)
 
 
