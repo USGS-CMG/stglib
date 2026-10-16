@@ -64,7 +64,7 @@ def wad_to_cdf(metadata, writefile=True):
     if writefile:
         cdf_filename = ds.attrs["filename"] + "wv-raw.cdf"
         ds.to_netcdf(cdf_filename)
-        print("Finished writing data to %s" % cdf_filename)
+        print(f"Finished writing data to {cdf_filename}")
 
     return ds
 
@@ -166,8 +166,7 @@ def load_wad(ds):
         nburst = ds.attrs["num_wave_bursts"]
     elif r % ds.attrs["WaveNumberOfSamples"]:
         print(
-            "Number of rows read is not a multiple of %d. Truncating data "
-            "to last full burst" % ds.attrs["WaveNumberOfSamples"]
+            f"Number of rows read is not a multiple of {ds.attrs['WaveNumberOfSamples']}. Truncating data to last full burst"
         )
         ds = ds.sel(
             time=ds.time[0 : int(np.floor(r / ds.attrs["WaveNumberOfSamples"]))]
@@ -193,7 +192,7 @@ def load_wad(ds):
         thevars = ["Pressure", "VEL1", "VEL2", "VEL3", "AMP1", "AMP2", "AMP3"]
     elif ds.attrs["AQDCoordinateSystem"] == "ENU":
         thevars = ["Pressure", "U", "V", "W", "AMP1", "AMP2", "AMP3"]
-    elif ds.attrs["AQDCoordinateSystem"] == "ENU":
+    elif ds.attrs["AQDCoordinateSystem"] == "XYZ":
         thevars = ["Pressure", "X", "Y", "Z", "AMP1", "AMP2", "AMP3"]
     thecols = [2, 5, 6, 7, 9, 10, 11]
     for var, n in zip(thevars, thecols):

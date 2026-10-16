@@ -940,7 +940,7 @@ def check_attrs(ds, waves=False, hr=False, inst_type="AQD"):
             )  # in m
         elif hr and not waves:
             ds.attrs["bin_count"] = ds.attrs["AQDHRNumberOfCells"]
-            ds.attrs["bin_size"] = ds.attrs["AQDHRCellSize"] / 1000  # from m to m
+            ds.attrs["bin_size"] = ds.attrs["AQDHRCellSize"] / 1000  # from mm to m
             ds.attrs["blanking_distance"] = ds.attrs["AQDHRBlankingDistance"]
             # Nortek lists the distance to the center of the first bin as the
             # blanking distance plus one cell size
