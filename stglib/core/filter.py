@@ -60,7 +60,7 @@ def make_butter_filt(ds, var, sr, cutfreq, ftype):
         for k in ds["time"]:
 
             filtered = butter_filt(ds[var].sel(time=k).values, sr, cutfreq, ftype, ford)
-            ds[var].loc[dict(time=k)] = filtered
+            ds[var].loc[{"time": k}] = filtered
 
         notetxt = f"Values filtered using order = {ford} butterworth {ftype} filter with {cutfreq} Hz cutoff frequency. "
         ds = utils.insert_note(ds, var, notetxt)
@@ -70,7 +70,7 @@ def make_butter_filt(ds, var, sr, cutfreq, ftype):
         for k in ds["z"]:
 
             filtered = butter_filt(ds[var].sel(z=k).values, sr, cutfreq, ftype, ford)
-            ds[var].loc[dict(z=k)] = filtered
+            ds[var].loc[{"z": k}] = filtered
 
         notetxt = f"Values filtered using order = {ford} butterworth {ftype} filter with {cutfreq} Hz cutoff frequency. "
         ds = utils.insert_note(ds, var, notetxt)
@@ -82,7 +82,7 @@ def make_butter_filt(ds, var, sr, cutfreq, ftype):
             filtered = butter_filt(
                 ds[var].sel(bindist=k).values, sr, cutfreq, ftype, ford
             )
-            ds[var].loc[dict(bindist=k)] = filtered
+            ds[var].loc[{"bindist": k}] = filtered
 
         notetxt = f"Values filtered using order = {ford} butterworth {ftype} filter with {cutfreq} Hz cutoff frequency. "
         ds = utils.insert_note(ds, var, notetxt)
@@ -198,7 +198,7 @@ def apply_med_filt(ds, var):
                 for k in ds["time"]:
 
                     filtered = spsig.medfilt(ds[var].sel(time=k).values, kernel_size)
-                    ds[var].loc[dict(time=k)] = filtered
+                    ds[var].loc[{"time": k}] = filtered
 
                 notetxt = f"Values filtered using {kernel_size} point median filter. "
                 ds = utils.insert_note(ds, var, notetxt)
@@ -211,7 +211,7 @@ def apply_med_filt(ds, var):
                 for k in ds["z"]:
 
                     filtered = spsig.medfilt(ds[var].sel(z=k).values, kernel_size)
-                    ds[var].loc[dict(z=k)] = filtered
+                    ds[var].loc[{"z": k}] = filtered
 
                 notetxt = f"Values filtered using {kernel_size} point median filter. "
                 ds = utils.insert_note(ds, var, notetxt)
@@ -229,8 +229,11 @@ def apply_med_filt(ds, var):
     return ds
 
 
-def filter_vel(ds, data_vars=["U", "V", "W"]):
+def filter_vel(ds, data_vars=None):
     """Filter velocity variables if specified using Butterworth filter - save original unfiltered data also"""
+
+    if data_vars is None:
+        data_vars = ["U", "V", "W"]
 
     if "vel_filter_method" in ds.attrs and "vel_filter_cut" in ds.attrs:
         # loop through data variables

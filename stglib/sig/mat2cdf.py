@@ -59,14 +59,16 @@ def load_mat_file(filnam):
             * np.arange(mat["Config"]["Average_NCells"])
         )
 
-    if "Alt_Plan_AverageEnabled" in mat["Config"]:
-        if mat["Config"]["Alt_Plan_AverageEnabled"] == "True":
-            bindistAltAVG = (
-                mat["Config"]["Alt_Average_BlankingDistance"]
-                + mat["Config"]["Alt_Average_CellSize"] / 2
-                + mat["Config"]["Alt_Average_CellSize"]
-                * np.arange(mat["Config"]["Alt_Average_NCells"])
-            )
+    if (
+        "Alt_Plan_AverageEnabled" in mat["Config"]
+        and mat["Config"]["Alt_Plan_AverageEnabled"] == "True"
+    ):
+        bindistAltAVG = (
+            mat["Config"]["Alt_Average_BlankingDistance"]
+            + mat["Config"]["Alt_Average_CellSize"] / 2
+            + mat["Config"]["Alt_Average_CellSize"]
+            * np.arange(mat["Config"]["Alt_Average_NCells"])
+        )
 
     if "Alt_Plan_BurstEnabled" in mat["Config"]:
         if mat["Config"]["Alt_Plan_BurstEnabled"] == "True":
@@ -97,22 +99,22 @@ def load_mat_file(filnam):
             )
 
     ds_dict = {}  # initialize dictionary for xarray datasets
+    # BurstRawAltimeter
     if (
         mat["Config"]["Plan_BurstEnabled"] == "True"
         and mat["Config"]["Burst_RawAltimeter"] == 1
         and mat["Config"]["Burst_Altimeter"] == "True"
+        and "BurstRawAltimeter_Time" in mat["Data"]
     ):
-        # BurstRawAltimeter
-        if "BurstRawAltimeter_Time" in mat["Data"]:
-            dsbra = xr.Dataset()
-            dsbra["time"] = xr.DataArray(
-                [matlab2datetime(x) for x in mat["Data"]["BurstRawAltimeter_Time"]],
-                dims="time",
-            )
-            dsbra["time"] = pd.DatetimeIndex(dsbra["time"])
-            dsbra["time"] = pd.DatetimeIndex(dsbra["time"])
-            dsbra.attrs["data_type"] = "BurstRawAltimeter"
-            ds_dict["dsbra"] = dsbra
+        dsbra = xr.Dataset()
+        dsbra["time"] = xr.DataArray(
+            [matlab2datetime(x) for x in mat["Data"]["BurstRawAltimeter_Time"]],
+            dims="time",
+        )
+        dsbra["time"] = pd.DatetimeIndex(dsbra["time"])
+        dsbra["time"] = pd.DatetimeIndex(dsbra["time"])
+        dsbra.attrs["data_type"] = "BurstRawAltimeter"
+        ds_dict["dsbra"] = dsbra
 
     if (
         mat["Config"]["Plan_BurstEnabled"] == "True"
@@ -179,82 +181,80 @@ def load_mat_file(filnam):
             dsb.attrs["data_type"] = "Burst"
             ds_dict["dsb"] = dsb
 
+    # echo1 data - only handling echo1 data to start
     if (
         mat["Config"]["Plan_BurstEnabled"] == "True"
         and mat["Config"]["Burst_EchoSounder"] == "True"
+        and "EchoSounder_Frequency1" in mat["Config"]
     ):
-        # echo1 data - only handling echo1 data to start
-        if "EchoSounder_Frequency1" in mat["Config"]:
-            freq1 = mat["Config"]["EchoSounder_Frequency1"]
-            if f"Echo1Bin1_{freq1}kHz_Time" in mat["Data"]:
-                dse1 = xr.Dataset()
-                dse1["time"] = pd.DatetimeIndex(
-                    xr.DataArray(
-                        [
-                            matlab2datetime(x)
-                            for x in mat["Data"][f"Echo1Bin1_{freq1}kHz_Time"]
-                        ],
-                        dims="time",
-                    )
-                )
-                dse1["time"] = pd.DatetimeIndex(dse1["time"])
-                dse1["bindist"] = xr.DataArray(bindistECHO, dims="bindist")
-                dse1.attrs["data_type"] = "EchoSounder"
-                ds_dict["dse1"] = dse1
-
-    if mat["Config"]["Plan_AverageEnabled"] == "True":
-        if "Average_Time" in mat["Data"]:
-            # Average
-            dsa = xr.Dataset()
-            dsa["time"] = pd.DatetimeIndex(
+        freq1 = mat["Config"]["EchoSounder_Frequency1"]
+        if f"Echo1Bin1_{freq1}kHz_Time" in mat["Data"]:
+            dse1 = xr.Dataset()
+            dse1["time"] = pd.DatetimeIndex(
                 xr.DataArray(
-                    [matlab2datetime(x) for x in mat["Data"]["Average_Time"]],
+                    [
+                        matlab2datetime(x)
+                        for x in mat["Data"][f"Echo1Bin1_{freq1}kHz_Time"]
+                    ],
                     dims="time",
                 )
             )
-            dsa["time"] = pd.DatetimeIndex(dsa["time"])
-            dsa["bindist"] = xr.DataArray(bindistAVG, dims="bindist")
-            dsa.attrs["data_type"] = "Average"
-            ds_dict["dsa"] = dsa
+            dse1["time"] = pd.DatetimeIndex(dse1["time"])
+            dse1["bindist"] = xr.DataArray(bindistECHO, dims="bindist")
+            dse1.attrs["data_type"] = "EchoSounder"
+            ds_dict["dse1"] = dse1
+
+    if mat["Config"]["Plan_AverageEnabled"] == "True" and "Average_Time" in mat["Data"]:
+        # Average
+        dsa = xr.Dataset()
+        dsa["time"] = pd.DatetimeIndex(
+            xr.DataArray(
+                [matlab2datetime(x) for x in mat["Data"]["Average_Time"]],
+                dims="time",
+            )
+        )
+        dsa["time"] = pd.DatetimeIndex(dsa["time"])
+        dsa["bindist"] = xr.DataArray(bindistAVG, dims="bindist")
+        dsa.attrs["data_type"] = "Average"
+        ds_dict["dsa"] = dsa
 
     # Alt Average
-    if "Alt_Plan_AverageEnabled" in mat["Config"]:
-        if mat["Config"]["Alt_Plan_AverageEnabled"] == "True":
-            if "Alt_Average_Time" in mat["Data"]:
-                # Alt Average
-                dsalt = xr.Dataset()
-                dsalt["time"] = pd.DatetimeIndex(
-                    xr.DataArray(
-                        [matlab2datetime(x) for x in mat["Data"]["Alt_Average_Time"]],
-                        dims="time",
-                    )
-                )
-                dsalt["time"] = pd.DatetimeIndex(dsalt["time"])
-                dsalt["bindist"] = xr.DataArray(bindistAltAVG, dims="bindist")
-                dsalt.attrs["data_type"] = "Alt_Average"
-                ds_dict["dsalt"] = dsalt
+    if (
+        "Alt_Plan_AverageEnabled" in mat["Config"]
+        and mat["Config"]["Alt_Plan_AverageEnabled"] == "True"
+        and "Alt_Average_Time" in mat["Data"]
+    ):
+        # Alt Average
+        dsalt = xr.Dataset()
+        dsalt["time"] = pd.DatetimeIndex(
+            xr.DataArray(
+                [matlab2datetime(x) for x in mat["Data"]["Alt_Average_Time"]],
+                dims="time",
+            )
+        )
+        dsalt["time"] = pd.DatetimeIndex(dsalt["time"])
+        dsalt["bindist"] = xr.DataArray(bindistAltAVG, dims="bindist")
+        dsalt.attrs["data_type"] = "Alt_Average"
+        ds_dict["dsalt"] = dsalt
 
     # Alt Burst
     if "Alt_Plan_BurstEnabled" in mat["Config"]:
+        # Alt BurstRawAltimeter
         if (
             mat["Config"]["Alt_Plan_BurstEnabled"] == "True"
             and mat["Config"]["Alt_Burst_RawAltimeter"] == 1
             and mat["Config"]["Alt_Burst_Altimeter"] == "True"
+            and "Alt_BurstRawAltimeter_Time" in mat["Data"]
         ):
-            # Alt BurstRawAltimeter
-            if "Alt_BurstRawAltimeter_Time" in mat["Data"]:
-                dsaltbra = xr.Dataset()
-                dsaltbra["time"] = xr.DataArray(
-                    [
-                        matlab2datetime(x)
-                        for x in mat["Data"]["Alt_BurstRawAltimeter_Time"]
-                    ],
-                    dims="time",
-                )
-                dsaltbra["time"] = pd.DatetimeIndex(dsaltbra["time"])
-                dsaltbra["time"] = pd.DatetimeIndex(dsaltbra["time"])
-                dsaltbra.attrs["data_type"] = "Alt_BurstRawAltimeter"
-                ds_dict["dsaltbra"] = dsaltbra
+            dsaltbra = xr.Dataset()
+            dsaltbra["time"] = xr.DataArray(
+                [matlab2datetime(x) for x in mat["Data"]["Alt_BurstRawAltimeter_Time"]],
+                dims="time",
+            )
+            dsaltbra["time"] = pd.DatetimeIndex(dsaltbra["time"])
+            dsaltbra["time"] = pd.DatetimeIndex(dsaltbra["time"])
+            dsaltbra.attrs["data_type"] = "Alt_BurstRawAltimeter"
+            ds_dict["dsaltbra"] = dsaltbra
 
         if (
             mat["Config"]["Alt_Plan_BurstEnabled"] == "True"
@@ -322,28 +322,28 @@ def load_mat_file(filnam):
                 dsaltb.attrs["data_type"] = "Alt_Burst"
                 ds_dict["dsaltb"] = dsaltb
 
+        # echo1 data - only handling echo1 data to start
         if (
             mat["Config"]["Alt_Plan_BurstEnabled"] == "True"
             and mat["Config"]["Alt_Burst_EchoSounder"] == "True"
+            and "Alt_EchoSounder_Frequency1" in mat["Config"]
         ):
-            # echo1 data - only handling echo1 data to start
-            if "Alt_EchoSounder_Frequency1" in mat["Config"]:
-                freq1 = mat["Config"]["Alt_EchoSounder_Frequency1"]
-                if f"Alt_Echo1Bin1_{freq1}kHz_Time" in mat["Data"]:
-                    dsalte1 = xr.Dataset()
-                    dsalte1["time"] = pd.DatetimeIndex(
-                        xr.DataArray(
-                            [
-                                matlab2datetime(x)
-                                for x in mat["Data"][f"Alt_Echo1Bin1_{freq1}kHz_Time"]
-                            ],
-                            dims="time",
-                        )
+            freq1 = mat["Config"]["Alt_EchoSounder_Frequency1"]
+            if f"Alt_Echo1Bin1_{freq1}kHz_Time" in mat["Data"]:
+                dsalte1 = xr.Dataset()
+                dsalte1["time"] = pd.DatetimeIndex(
+                    xr.DataArray(
+                        [
+                            matlab2datetime(x)
+                            for x in mat["Data"][f"Alt_Echo1Bin1_{freq1}kHz_Time"]
+                        ],
+                        dims="time",
                     )
-                    dsalte1["time"] = pd.DatetimeIndex(dsalte1["time"])
-                    dsalte1["bindist"] = xr.DataArray(bindistAltECHO, dims="bindist")
-                    dsalte1.attrs["data_type"] = "Alt_EchoSounder"
-                    ds_dict["dsalte1"] = dsalte1
+                )
+                dsalte1["time"] = pd.DatetimeIndex(dsalte1["time"])
+                dsalte1["bindist"] = xr.DataArray(bindistAltECHO, dims="bindist")
+                dsalte1.attrs["data_type"] = "Alt_EchoSounder"
+                ds_dict["dsalte1"] = dsalte1
 
     # add data to data sets
     for k in mat["Data"]:
@@ -377,11 +377,13 @@ def load_mat_file(filnam):
                             dsi[k.split("_")[1]] = xr.DataArray(
                                 mat["Data"][k], dims=["time", "bindist"]
                             )
-                    elif dsi.attrs["data_type"] == "IBurstHR":
-                        if mat["Data"][k].shape[1] == mat["Data"]["IBurstHR_NCells"][0]:
-                            dsi[k.split("_")[1]] = xr.DataArray(
-                                mat["Data"][k], dims=["time", "bindist"]
-                            )
+                    elif (
+                        dsi.attrs["data_type"] == "IBurstHR"
+                        and mat["Data"][k].shape[1] == mat["Data"]["IBurstHR_NCells"][0]
+                    ):
+                        dsi[k.split("_")[1]] = xr.DataArray(
+                            mat["Data"][k], dims=["time", "bindist"]
+                        )
                 else:
                     print("still need to process", k, mat["Data"][k].shape)
 
@@ -408,11 +410,13 @@ def load_mat_file(filnam):
                             dsb[k.split("_")[1]] = xr.DataArray(
                                 mat["Data"][k], dims=["time", "bindist"]
                             )
-                    elif dsb.attrs["data_type"] == "BurstHR":
-                        if mat["Data"][k].shape[1] == mat["Data"]["BurstHR_NCells"][0]:
-                            dsb[k.split("_")[1]] = xr.DataArray(
-                                mat["Data"][k], dims=["time", "bindist"]
-                            )
+                    elif (
+                        dsb.attrs["data_type"] == "BurstHR"
+                        and mat["Data"][k].shape[1] == mat["Data"]["BurstHR_NCells"][0]
+                    ):
+                        dsb[k.split("_")[1]] = xr.DataArray(
+                            mat["Data"][k], dims=["time", "bindist"]
+                        )
                 else:
                     print("still need to process", k, mat["Data"][k].shape)
 
@@ -549,14 +553,14 @@ def load_mat_file(filnam):
                             dsaltbi[k.split("_")[2]] = xr.DataArray(
                                 mat["Data"][k], dims=["time", "bindist"]
                             )
-                    elif dsaltbi.attrs["data_type"] == "Alt_IBurstHR":
-                        if (
-                            mat["Data"][k].shape[1]
-                            == mat["Data"]["Alt_IBurstHR_NCells"][0]
-                        ):
-                            dsaltbi[k.split("_")[2]] = xr.DataArray(
-                                mat["Data"][k], dims=["time", "bindist"]
-                            )
+                    elif (
+                        dsaltbi.attrs["data_type"] == "Alt_IBurstHR"
+                        and mat["Data"][k].shape[1]
+                        == mat["Data"]["Alt_IBurstHR_NCells"][0]
+                    ):
+                        dsaltbi[k.split("_")[2]] = xr.DataArray(
+                            mat["Data"][k], dims=["time", "bindist"]
+                        )
                 else:
                     print("still need to process", k, mat["Data"][k].shape)
 
@@ -586,14 +590,14 @@ def load_mat_file(filnam):
                             dsaltb[k.split("_")[2]] = xr.DataArray(
                                 mat["Data"][k], dims=["time", "bindist"]
                             )
-                    elif dsaltb.attrs["data_type"] == "Alt_BurstHR":
-                        if (
-                            mat["Data"][k].shape[1]
-                            == mat["Data"]["Alt_BurstHR_NCells"][0]
-                        ):
-                            dsaltb[k.split("_")[2]] = xr.DataArray(
-                                mat["Data"][k], dims=["time", "bindist"]
-                            )
+                    elif (
+                        dsaltb.attrs["data_type"] == "Alt_BurstHR"
+                        and mat["Data"][k].shape[1]
+                        == mat["Data"]["Alt_BurstHR_NCells"][0]
+                    ):
+                        dsaltb[k.split("_")[2]] = xr.DataArray(
+                            mat["Data"][k], dims=["time", "bindist"]
+                        )
                 else:
                     print("still need to process", k, mat["Data"][k].shape)
 
@@ -677,17 +681,15 @@ def read_config_mat(mat, ds):
 def add_descriptions(mat, ds):
     for k in mat["Descriptions"]:
         var = k.split("_")[1]
-        if var in ds:
-            if "long_name" not in ds[var].attrs:
-                ds[var].attrs["long_name"] = mat["Descriptions"][k]
+        if var in ds and "long_name" not in ds[var].attrs:
+            ds[var].attrs["long_name"] = mat["Descriptions"][k]
 
 
 def add_units(mat, ds):
     for k in mat["Units"]:
         var = k.split("_")[1]
-        if var in ds:
-            if "units" not in ds[var].attrs:
-                ds[var].attrs["units"] = mat["Units"][k]
+        if var in ds and "units" not in ds[var].attrs:
+            ds[var].attrs["units"] = mat["Units"][k]
 
 
 def add_transmatrix(mat, ds):
@@ -752,9 +754,8 @@ def mat_to_cdf(metadata):
         ds = ds.sortby("time")
         print(f"sorting by time completed for {k} dataset")
 
-        if "Beam2xyz" in ds:
-            if "time" in ds["Beam2xyz"].dims:
-                ds["Beam2xyz"] = ds["Beam2xyz"].isel(time=0, drop=True)
+        if "Beam2xyz" in ds and "time" in ds["Beam2xyz"].dims:
+            ds["Beam2xyz"] = ds["Beam2xyz"].isel(time=0, drop=True)
         # write out all into single -raw.cdf files per data_type
         if ds.attrs["data_type"] in ["Burst", "BurstHR"]:
             ftype = "burst"

@@ -136,9 +136,8 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
     ds = ds_add_attrs_sig(ds)  # for signature vars
 
     # QA/QC brangeAST
-    if "trim_ast" in ds.attrs:
-        if ds.attrs["trim_ast"].lower() == "true":
-            ds = trim_brangeAST(ds)
+    if "trim_ast" in ds.attrs and ds.attrs["trim_ast"].lower() == "true":
+        ds = trim_brangeAST(ds)
 
     # add water level if using brangeAST to find water level
     if (
@@ -293,9 +292,8 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
         # Find vdim
         vdim = None
         for k in ds.coords:
-            if "axis" in ds[k].attrs:
-                if ds[k].attrs["axis"] == "Z":
-                    vdim = k
+            if "axis" in ds[k].attrs and ds[k].attrs["axis"] == "Z":
+                vdim = k
 
         # check for user specified chunks then close and re-read nc_out file
         if "chunks" in ds.attrs:
@@ -339,7 +337,7 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
 
         # take mean of data set across sample dimension and remove chunking
         # ds = ds.mean(dim="sample", keep_attrs=True).compute()
-        nsamps = int(len(ds["sample"]))
+        nsamps = len(ds["sample"])
         ds = utils.ds_mean_count_minf(ds, dim="sample")
 
         # replace vector average vars with the vector averages in averaged dataset
@@ -606,8 +604,7 @@ def drop_unused_dims(ds):
     ]
 
     for v in ds.data_vars:
-        for x in ds[v].dims:
-            thedims.append(x)
+        thedims.extend(ds[v].dims)
 
     for x in ds.dims:
         if x not in thedims:
@@ -1643,10 +1640,13 @@ def ds_make_burst_shape(ds):
     return ds
 
 
-def trim_avg_vel_bins(ds, data_vars=["u_1205", "v_1206", "w_1204", "w2_1204"]):
+def trim_avg_vel_bins(ds, data_vars=None):
     """
     Trim top bin(s) after average if specified by user
     """
+
+    if data_vars is None:
+        data_vars = ["u_1205", "v_1206", "w_1204", "w2_1204"]
 
     if (
         "trim_method" in ds.attrs
@@ -1671,9 +1671,8 @@ def trim_avg_vel_bins(ds, data_vars=["u_1205", "v_1206", "w_1204", "w2_1204"]):
         for var in data_vars:
             vdim = None
             for k in ds.coords:
-                if "axis" in ds[k].attrs:
-                    if ds[k].attrs["axis"] == "Z":
-                        vdim = k
+                if "axis" in ds[k].attrs and ds[k].attrs["axis"] == "Z":
+                    vdim = k
 
             if vdim != "bindist":
                 attrsbak = ds[vdim].attrs
@@ -1741,9 +1740,8 @@ def add_brange(ds, var):
         # Find valid coordinate dimensions for dataset
         vdim = None
         for k in ds.coords:
-            if "axis" in ds[k].attrs:
-                if ds[k].attrs["axis"] == "Z":
-                    vdim = k
+            if "axis" in ds[k].attrs and ds[k].attrs["axis"] == "Z":
+                vdim = k
 
         if vdim is not None and vdim != "bindist":
 

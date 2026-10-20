@@ -73,7 +73,8 @@ def parse_pingHeader(fheader, month_day):
     # Concatenate date
     dstr = month_day + bin2ascii(fheader[14:27])
     in_fmt = "%m%d%Y%H%M%S.%f"
-    time = datetime.datetime.strptime(dstr, in_fmt)
+    # Instrument records naive local timestamps; keep them tz-naive
+    time = datetime.datetime.strptime(dstr, in_fmt)  # noqa: DTZ007
     return time, pingheader
 
 

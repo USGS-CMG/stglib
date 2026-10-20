@@ -60,9 +60,8 @@ def nc_to_waves(nc_filename, salwtemp=None):
         ds[k] = spec[k]
 
     dopuv = False
-    if "puv" in ds.attrs:
-        if ds.attrs["puv"].lower() == "true":
-            dopuv = True
+    if "puv" in ds.attrs and ds.attrs["puv"].lower() == "true":
+        dopuv = True
 
     if dopuv:
         ds = do_puv(ds)
@@ -361,24 +360,26 @@ def make_diwasp_layout(ds, data_type=None, ibin=None):
 
 def make_wave_bursts_mi(
     ds,
-    wave_vars=[
-        "sample",
-        "P_1",
-        "P_1ac",
-        "Tx_1211",
-        "brangeAST",
-        "ast_quality",
-        "u_1205",
-        "v_1206",
-        "w_1204",
-        "vel",
-        "cor",
-        "amp",
-    ],
+    wave_vars=None,
 ):
     """
     Reshape CONTINUOUS data set into burst shape using multi-indexing for purpose of wave analysis
     """
+    if wave_vars is None:
+        wave_vars = [
+            "sample",
+            "P_1",
+            "P_1ac",
+            "Tx_1211",
+            "brangeAST",
+            "ast_quality",
+            "u_1205",
+            "v_1206",
+            "w_1204",
+            "vel",
+            "cor",
+            "amp",
+        ]
     for k in ds.data_vars:
         if k not in wave_vars:
             ds = ds.drop_vars(k)
@@ -520,8 +521,7 @@ def drop_unused_dims(ds):
     ]
 
     for v in ds.data_vars:
-        for x in ds[v].dims:
-            thedims.append(x)
+        thedims.extend(ds[v].dims)
 
     for x in ds.dims:
         if x not in thedims:
@@ -558,8 +558,6 @@ def do_puv(ds):
         ibin = ds.attrs["puv_bin"]
     else:
         ibin = 0
-
-    N, M = np.shape(ds["u_1205"].isel(z=ibin).squeeze())
 
     if "puv_first_frequency_cutoff" in ds.attrs:
         first_frequency_cutoff = ds.attrs["puv_first_frequency_cutoff"]
@@ -675,24 +673,26 @@ def make_waves_vdims(ds, wtype="nc2waves"):
 
 def make_wave_vars(
     ds,
-    wave_vars=[
-        "sample",
-        "P_1",
-        "P_1ac",
-        "Tx_1211",
-        "brangeAST",
-        "ast_quality",
-        "u_1205",
-        "v_1206",
-        "w_1204",
-        "vel",
-        "cor",
-        "amp",
-    ],
+    wave_vars=None,
 ):
     """
     Make BURST data set into data set for purpose of wave analysis
     """
+    if wave_vars is None:
+        wave_vars = [
+            "sample",
+            "P_1",
+            "P_1ac",
+            "Tx_1211",
+            "brangeAST",
+            "ast_quality",
+            "u_1205",
+            "v_1206",
+            "w_1204",
+            "vel",
+            "cor",
+            "amp",
+        ]
     for k in ds.data_vars:
         if k not in wave_vars:
             ds = ds.drop_vars(k)

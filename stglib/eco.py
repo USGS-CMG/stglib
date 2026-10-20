@@ -132,7 +132,7 @@ def csv_to_cdf(metadata):
 
     ds.to_netcdf(cdf_filename, unlimited_dims=["time"])
 
-    print("Finished writing data to %s" % cdf_filename)
+    print(f"Finished writing data to {cdf_filename}")
 
     return ds
 
@@ -162,16 +162,16 @@ def cdf_to_nc(cdf_filename):
             (ds["counts"].mean(dim="sample") - ds.attrs["a0"]) / ds.attrs["a1"]
         )
 
-    if "ntu" in ds.attrs["instrument_type"].lower():
-        if "user_ntucal_coeffs" in ds.attrs:
-            turb_data = np.polyval(ds.attrs["user_ntucal_coeffs"], ds["counts"])
-            ds["Turb"] = xr.DataArray(turb_data, dims=["time", "sample"]).mean(
-                dim="sample"
-            )
+    if (
+        "ntu" in ds.attrs["instrument_type"].lower()
+        and "user_ntucal_coeffs" in ds.attrs
+    ):
+        turb_data = np.polyval(ds.attrs["user_ntucal_coeffs"], ds["counts"])
+        ds["Turb"] = xr.DataArray(turb_data, dims=["time", "sample"]).mean(dim="sample")
 
-            ds["Turb_std"] = xr.DataArray(turb_data, dims=["time", "sample"]).std(
-                dim="sample"
-            )
+        ds["Turb_std"] = xr.DataArray(turb_data, dims=["time", "sample"]).std(
+            dim="sample"
+        )
 
     ds = ds.drop_vars(["counts", "sample"])
 

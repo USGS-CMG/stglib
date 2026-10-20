@@ -28,9 +28,8 @@ def nc_to_waves(nc_filename, salwtemp=None):
         ds[k] = spec[k]
 
     dopuv = False
-    if "puv" in ds.attrs:
-        if ds.attrs["puv"].lower() == "true":
-            dopuv = True
+    if "puv" in ds.attrs and ds.attrs["puv"].lower() == "true":
+        dopuv = True
 
     if dopuv:
         ds = do_puv(ds)
@@ -134,8 +133,6 @@ def do_puv(ds):
     for k in ["pressure_sensor_height", "velocity_sample_volume_height"]:
         if k not in ds.attrs:
             raise KeyError(f"{k} must be specified to run PUV")
-
-    N, M = np.shape(ds["u_1205"].squeeze())
 
     if "puv_first_frequency_cutoff" in ds.attrs:
         first_frequency_cutoff = ds.attrs["puv_first_frequency_cutoff"]

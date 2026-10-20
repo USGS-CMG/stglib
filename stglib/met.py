@@ -64,7 +64,7 @@ def csv_to_cdf(metadata):
 
     ds.to_netcdf(cdf_filename, unlimited_dims=["time"])
 
-    print("Finished writing data to %s" % cdf_filename)
+    print(f"Finished writing data to {cdf_filename}")
 
     return ds
 

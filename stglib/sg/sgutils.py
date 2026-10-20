@@ -14,88 +14,87 @@ def read_hex(filnam):
     """Read metadata from an SBE 26plus Seagauge .hex file"""
     hexmeta = {}
 
-    f = open(filnam)
     row = ""
 
-    while "S>DD" not in row:
-        row = f.readline().rstrip()
-        col = row.split()
-        if "Software Version" in row:
-            hexmeta["SGSoftwareVersion"] = col[2]
-        elif fnmatch.fnmatch(row, "*SBE 26plus* V*"):
-            # Need to use wildcard to find pattern here because SBE 26 plus also occurs in another row
-            hexmeta["SGInstrumentType"] = col[0][1:] + " " + col[1]
-            hexmeta["SGFirmwareVersion"] = col[2] + " " + col[3]
-            hexmeta["serial_number"] = col[5]
-        elif "quartz pressure sensor" in row:
-            hexmeta["SGPressureSensorSerial"] = col[6][:-1]
-        elif "tide measurement: interval" in row:
-            hexmeta["SGTideInterval"] = col[4]
-            hexmeta["SGTideIntervalUnits"] = col[5][:-1]
-            hexmeta["SGTideDuration"] = col[8]
-            hexmeta["SGTideDurationUnits"] = col[9]
-        elif "measure waves every" in row:
-            hexmeta["SGWaveInterval"] = col[3]
-            hexmeta["SGWaveIntervalUnits"] = col[4] + " " + col[5]
-        elif "wave samples/burst" in row:
-            hexmeta["SGWaveSamples"] = col[0][1:]
-            hexmeta["SGSample_rate"] = col[4]
-            # hexmeta["SGsample_rate_units"] = col[5][:-1]
-            hexmeta["SGBurstDuration"] = col[8]
-            hexmeta["SGBurstDurationUnits"] = col[9]
-        elif "tide samples/day" in row:
-            hexmeta["SGTideSamplesPerDay"] = col[3]
-        elif "wave bursts/day" in row:
-            hexmeta["SGWaveBurstsPerDay"] = col[3]
-        elif "total recorded tide measurements" in row:
-            hexmeta["SGNumberOfTideMeasurements"] = col[5]
-        elif "total recorded wave bursts" in row:
-            hexmeta["SGNumberOfWaveBursts"] = col[5]
-        elif "Pressure coefficients" in row:
-            hexmeta["SGPressureCalibrationDate"] = col[2]
-        elif "U0 =" in row:
-            hexmeta["SGPressureCalibrationU0"] = float(col[3])
-        elif "Y1 =" in row:
-            hexmeta["SGPressureCalibrationY1"] = float(col[3])
-        elif "Y2 =" in row:
-            hexmeta["SGPressureCalibrationY2"] = float(col[3])
-        elif "Y3 =" in row:
-            hexmeta["SGPressureCalibrationY3"] = float(col[3])
-        elif "C1 =" in row:
-            hexmeta["SGPressureCalibrationC1"] = float(col[3])
-        elif "C2 =" in row:
-            hexmeta["SGPressureCalibrationC2"] = float(col[3])
-        elif "C3 =" in row:
-            hexmeta["SGPressureCalibrationC3"] = float(col[3])
-        elif "D1 =" in row:
-            hexmeta["SGPressureCalibrationD1"] = float(col[3])
-        elif "D2 =" in row:
-            hexmeta["SGPressureCalibrationD2"] = float(col[3])
-        elif "T1 =" in row:
-            hexmeta["SGPressureCalibrationT1"] = float(col[3])
-        elif "T2 =" in row:
-            hexmeta["SGPressureCalibrationT2"] = float(col[3])
-        elif "T3 =" in row:
-            hexmeta["SGPressureCalibrationT3"] = float(col[3])
-        elif "T4 =" in row:
-            hexmeta["SGPressureCalibrationT4"] = float(col[3])
-        elif "M =" in row:
-            hexmeta["SGPressureCalibrationM"] = float(col[3])
-        elif "B =" in row:
-            hexmeta["SGPressureCalibrationB"] = float(col[3])
-        elif "OFFSET =" in row:
-            hexmeta["SGPressureCalibrationOFFSET"] = float(col[3])
-        elif "Temperature coefficients" in row:
-            hexmeta["SGTemperatureCalibrationDate"] = col[2]
-        elif "TA0 =" in row:
-            hexmeta["SGTemperatureCalibrationTA0"] = float(col[3])
-        elif "TA1 =" in row:
-            hexmeta["SGTemperatureCalibrationTA1"] = float(col[3])
-        elif "TA2 =" in row:
-            hexmeta["SGTemperatureCalibrationTA2"] = float(col[3])
-        elif "TA3 =" in row:
-            hexmeta["SGTemperatureCalibrationTA3"] = float(col[3])
-    f.close()
+    with open(filnam) as f:
+        while "S>DD" not in row:
+            row = f.readline().rstrip()
+            col = row.split()
+            if "Software Version" in row:
+                hexmeta["SGSoftwareVersion"] = col[2]
+            elif fnmatch.fnmatch(row, "*SBE 26plus* V*"):
+                # Need to use wildcard to find pattern here because SBE 26 plus also occurs in another row
+                hexmeta["SGInstrumentType"] = col[0][1:] + " " + col[1]
+                hexmeta["SGFirmwareVersion"] = col[2] + " " + col[3]
+                hexmeta["serial_number"] = col[5]
+            elif "quartz pressure sensor" in row:
+                hexmeta["SGPressureSensorSerial"] = col[6][:-1]
+            elif "tide measurement: interval" in row:
+                hexmeta["SGTideInterval"] = col[4]
+                hexmeta["SGTideIntervalUnits"] = col[5][:-1]
+                hexmeta["SGTideDuration"] = col[8]
+                hexmeta["SGTideDurationUnits"] = col[9]
+            elif "measure waves every" in row:
+                hexmeta["SGWaveInterval"] = col[3]
+                hexmeta["SGWaveIntervalUnits"] = col[4] + " " + col[5]
+            elif "wave samples/burst" in row:
+                hexmeta["SGWaveSamples"] = col[0][1:]
+                hexmeta["SGSample_rate"] = col[4]
+                # hexmeta["SGsample_rate_units"] = col[5][:-1]
+                hexmeta["SGBurstDuration"] = col[8]
+                hexmeta["SGBurstDurationUnits"] = col[9]
+            elif "tide samples/day" in row:
+                hexmeta["SGTideSamplesPerDay"] = col[3]
+            elif "wave bursts/day" in row:
+                hexmeta["SGWaveBurstsPerDay"] = col[3]
+            elif "total recorded tide measurements" in row:
+                hexmeta["SGNumberOfTideMeasurements"] = col[5]
+            elif "total recorded wave bursts" in row:
+                hexmeta["SGNumberOfWaveBursts"] = col[5]
+            elif "Pressure coefficients" in row:
+                hexmeta["SGPressureCalibrationDate"] = col[2]
+            elif "U0 =" in row:
+                hexmeta["SGPressureCalibrationU0"] = float(col[3])
+            elif "Y1 =" in row:
+                hexmeta["SGPressureCalibrationY1"] = float(col[3])
+            elif "Y2 =" in row:
+                hexmeta["SGPressureCalibrationY2"] = float(col[3])
+            elif "Y3 =" in row:
+                hexmeta["SGPressureCalibrationY3"] = float(col[3])
+            elif "C1 =" in row:
+                hexmeta["SGPressureCalibrationC1"] = float(col[3])
+            elif "C2 =" in row:
+                hexmeta["SGPressureCalibrationC2"] = float(col[3])
+            elif "C3 =" in row:
+                hexmeta["SGPressureCalibrationC3"] = float(col[3])
+            elif "D1 =" in row:
+                hexmeta["SGPressureCalibrationD1"] = float(col[3])
+            elif "D2 =" in row:
+                hexmeta["SGPressureCalibrationD2"] = float(col[3])
+            elif "T1 =" in row:
+                hexmeta["SGPressureCalibrationT1"] = float(col[3])
+            elif "T2 =" in row:
+                hexmeta["SGPressureCalibrationT2"] = float(col[3])
+            elif "T3 =" in row:
+                hexmeta["SGPressureCalibrationT3"] = float(col[3])
+            elif "T4 =" in row:
+                hexmeta["SGPressureCalibrationT4"] = float(col[3])
+            elif "M =" in row:
+                hexmeta["SGPressureCalibrationM"] = float(col[3])
+            elif "B =" in row:
+                hexmeta["SGPressureCalibrationB"] = float(col[3])
+            elif "OFFSET =" in row:
+                hexmeta["SGPressureCalibrationOFFSET"] = float(col[3])
+            elif "Temperature coefficients" in row:
+                hexmeta["SGTemperatureCalibrationDate"] = col[2]
+            elif "TA0 =" in row:
+                hexmeta["SGTemperatureCalibrationTA0"] = float(col[3])
+            elif "TA1 =" in row:
+                hexmeta["SGTemperatureCalibrationTA1"] = float(col[3])
+            elif "TA2 =" in row:
+                hexmeta["SGTemperatureCalibrationTA2"] = float(col[3])
+            elif "TA3 =" in row:
+                hexmeta["SGTemperatureCalibrationTA3"] = float(col[3])
     return hexmeta
 
 
@@ -151,12 +150,12 @@ def read_wb(filnam, encoding="utf-8"):
 
     # Make xarray
     sg = xr.Dataset(
-        data_vars=dict(
-            burst_number=(["time"], burst_no),
-            sample=(["sample"], sample),
-            P_1=(["time", "sample"], pressure),
-        ),
-        coords=dict(time=start_time),
+        data_vars={
+            "burst_number": (["time"], burst_no),
+            "sample": (["sample"], sample),
+            "P_1": (["time", "sample"], pressure),
+        },
+        coords={"time": start_time},
     )
 
     return sg

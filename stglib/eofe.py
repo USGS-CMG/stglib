@@ -58,7 +58,7 @@ def log_to_cdf(metadata):
         unlimited_dims=["time"],
     )
 
-    print("Finished writing data to %s" % cdf_filename)
+    print(f"Finished writing data to {cdf_filename}")
 
     return ds
 
@@ -355,7 +355,7 @@ def calc_bin_height(ds):
         {
             "units": "m",
             "long_name": "bin(center) distance from transducer",
-            "positive": "%s" % ds.attrs["orientation"],
+            "positive": f"{ds.attrs['orientation']}",
             "note": "Distance is along profile from instrument head to center of bin",
         }
     )
@@ -429,8 +429,7 @@ def calc_boundary_elev(ds):
         ds.attrs["geopotential_datum_name"] = "NAVD88"
 
         print(
-            "Calculating boundary elevation on %s datum"
-            % ds.attrs["geopotential_datum_name"]
+            f"Calculating boundary elevation on {ds.attrs['geopotential_datum_name']} datum"
         )
 
         if ds.attrs["orientation"].upper() == "DOWN":
@@ -449,8 +448,7 @@ def calc_boundary_elev(ds):
 
     elif "height_above_geopotential_datum" in ds.attrs:
         print(
-            "Calculating boundary elevation on %s datum"
-            % ds.attrs["geopotential_datum_name"]
+            f"Calculating boundary elevation on {ds.attrs['geopotential_datum_name']} datum"
         )
 
         if ds.attrs["orientation"].upper() == "DOWN":
@@ -470,8 +468,7 @@ def calc_boundary_elev(ds):
     else:
         ds.attrs["geopotential_datum_name"] = "LMSL"
         print(
-            "Calculating boundary elevation on %s datum"
-            % ds.attrs["geopotential_datum_name"]
+            f"Calculating boundary elevation on {ds.attrs['geopotential_datum_name']} datum"
         )
 
         if ds.attrs["orientation"].upper() == "DOWN":
@@ -518,9 +515,7 @@ def calc_boundary_elev(ds):
         3
     )  # round boundary_elevation to mm
 
-    histtext = (
-        "Calculated boundary_elevation using speed of sound corrected brange and ref datum"
-    )
+    histtext = "Calculated boundary_elevation using speed of sound corrected brange and ref datum"
     ds = utils.insert_history(ds, histtext)
 
     return ds
@@ -689,7 +684,7 @@ def load_aa_point(filnam, instmeta, skiprows=None, skipfooter=None, encoding="ut
     return ds
 
 
-def trim_alt(ds, data_vars=["Altitude_m", "Counts", "Temperature_C"]):
+def trim_alt(ds, data_vars=None):
     """Trim altimeter data when out of water during a deployment and by bin range if specified
 
     Parameters
@@ -704,6 +699,9 @@ def trim_alt(ds, data_vars=["Altitude_m", "Counts", "Temperature_C"]):
     xarray.Dataset
         Dataset with trimmed data
     """
+
+    if data_vars is None:
+        data_vars = ["Altitude_m", "Counts", "Temperature_C"]
 
     prefix = ds.attrs["instrument_type"].upper()
 
@@ -731,7 +729,7 @@ def trim_alt(ds, data_vars=["Altitude_m", "Counts", "Temperature_C"]):
                 ds = utils.insert_history(ds, histtext)
 
             elif trm_meth.lower() == "bin range":
-                print("Trimming using good_bins of %s" % str(ds.attrs["good_bins"]))
+                print(f"Trimming using good_bins of {ds.attrs['good_bins']}")
                 if "bins" in ds.coords:
                     # trim coordinate bins
                     ds = ds.isel(
@@ -752,6 +750,7 @@ def trim_alt(ds, data_vars=["Altitude_m", "Counts", "Temperature_C"]):
                 print("Did not trim altimeter data")
 
     return ds
+
 
 def fill_amp(ds):
     """

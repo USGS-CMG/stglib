@@ -63,7 +63,7 @@ def cdf2nc(cdf_filename, atmpres=False):
         chunksizes = dict(zip(ds.attrs["chunks"][::2], ds.attrs["chunks"][1::2]))
         ds.close()
         # make sure values are type int, needed because they are written out to global attribute in -raw.cdf file they are str
-        for key in chunksizes:  # noqa: PLC0206
+        for key in chunksizes:
             if isinstance(chunksizes[key], str):
                 chunksizes[key] = int(chunksizes[key])
         print(f"Using user specified chunksizes = {chunksizes}")
@@ -262,7 +262,7 @@ def abs_rename(ds):
         "abs_data": "abs",
     }
 
-    for v in varnames:  # noqa: PLC0206
+    for v in varnames:
         if v in ds:
             ds = ds.rename({v: varnames[v]})
 

@@ -49,8 +49,7 @@ def rsk_to_xr(metadata):
     ds = utils.write_metadata(ds, metadata)
 
     print(
-        ("Loading from sqlite file %s; " "this may take a while for large datasets")
-        % rskfile
+        f"Loading from sqlite file {rskfile}; this may take a while for large datasets"
     )
 
     # Assume RBRvirtuoso in burst mode if no attrs

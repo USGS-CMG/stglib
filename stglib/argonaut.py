@@ -71,19 +71,19 @@ def read_vel_snr_std(filbase):
     # ds['bin'] = xr.DataArray(range(numbins), dims='bindist')
 
     ds["vx"] = xr.DataArray(
-        np.vstack(tuple(ds["Cell%02d_Vx" % (k + 1)] for k in range(numbins))).T,
+        np.vstack(tuple(ds[f"Cell{k + 1:02d}_Vx"] for k in range(numbins))).T,
         dims=("time", "bindist"),
     )
     ds["vy"] = xr.DataArray(
-        np.vstack(tuple(ds["Cell%02d_Vy" % (k + 1)] for k in range(numbins))).T,
+        np.vstack(tuple(ds[f"Cell{k + 1:02d}_Vy"] for k in range(numbins))).T,
         dims=("time", "bindist"),
     )
     ds["spd"] = xr.DataArray(
-        np.vstack(tuple(ds["Cell%02d_Spd" % (k + 1)] for k in range(numbins))).T,
+        np.vstack(tuple(ds[f"Cell{k + 1:02d}_Spd"] for k in range(numbins))).T,
         dims=("time", "bindist"),
     )
     ds["dir"] = xr.DataArray(
-        np.vstack(tuple(ds["Cell%02d_Dir" % (k + 1)] for k in range(numbins))).T,
+        np.vstack(tuple(ds[f"Cell{k + 1:02d}_Dir"] for k in range(numbins))).T,
         dims=("time", "bindist"),
     )
     for v in ds.data_vars:
@@ -102,9 +102,7 @@ def read_vel_snr_std(filbase):
 
     for var in ["SNR1", "SNR2"]:
         ds[var.lower()] = xr.DataArray(
-            np.vstack(
-                tuple(snr["Cell%02d_%s" % (k + 1, var)] for k in range(numbins))
-            ).T,
+            np.vstack(tuple(snr[f"Cell{k + 1:02d}_{var}"] for k in range(numbins))).T,
             dims=("time", "bindist"),
         )
 
@@ -120,9 +118,7 @@ def read_vel_snr_std(filbase):
 
     for var in ["Errx", "Erry"]:
         ds[var.lower()] = xr.DataArray(
-            np.vstack(
-                tuple(std["Cell%02d_%s" % (k + 1, var)] for k in range(numbins))
-            ).T,
+            np.vstack(tuple(std[f"Cell{k + 1:02d}_{var}"] for k in range(numbins))).T,
             dims=("time", "bindist"),
         )
 

@@ -8,9 +8,7 @@ import xarray as xr
 from .core import qaqc, utils
 
 
-def read_hobo(
-    filnam, skiprows=1, skipfooter=0, names=["#", "DateTime", "AbsPres_kPa", "Temp_C"]
-):
+def read_hobo(filnam, skiprows=1, skipfooter=0, names=None):
     """Read data from an Onset HOBO pressure sensor .csv file into an xarray
     Dataset.
 
@@ -28,6 +26,9 @@ def read_hobo(
     xarray.Dataset
         An xarray Dataset of the HOBO data
     """
+    if names is None:
+        names = ["#", "DateTime", "AbsPres_kPa", "Temp_C"]
+
     hobo = pd.read_csv(
         filnam,
         usecols=np.arange(len(names)),
@@ -82,7 +83,7 @@ def csv_to_cdf(metadata):
 
     ds.to_netcdf(cdf_filename, unlimited_dims=["time"])
 
-    print("Finished writing data to %s" % cdf_filename)
+    print(f"Finished writing data to {cdf_filename}")
 
     return ds
 

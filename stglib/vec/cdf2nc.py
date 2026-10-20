@@ -258,9 +258,10 @@ def check_orientation(ds):
     if headtype == "VEC":
         if sc == "0" and userorient == "UP" or sc == "1" and userorient == "DOWN":
             flag = True
-    elif headtype == "VCH":
-        if sc == "0" and userorient == "DOWN" or sc == "1" and userorient == "UP":
-            flag = True
+    elif headtype == "VCH" and (
+        sc == "0" and userorient == "DOWN" or sc == "1" and userorient == "UP"
+    ):
+        flag = True
 
     if flag is False:
         print(

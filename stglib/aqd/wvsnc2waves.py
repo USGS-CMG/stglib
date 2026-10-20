@@ -17,13 +17,12 @@ def nc_to_waves(nc_filename):
         ds[k] = spec[k]
 
     dopuv = False
-    if "puv" in ds.attrs:
-        if ds.attrs["puv"].lower() == "true":
-            dopuv = True
-            if ds.attrs["orientation"] != "UP":
-                raise NotImplementedError(
-                    "PUV currently only works on UP oriented instruments"
-                )
+    if "puv" in ds.attrs and ds.attrs["puv"].lower() == "true":
+        dopuv = True
+        if ds.attrs["orientation"] != "UP":
+            raise NotImplementedError(
+                "PUV currently only works on UP oriented instruments"
+            )
 
     if dopuv:
         ds = nc2waves.do_puv(ds)

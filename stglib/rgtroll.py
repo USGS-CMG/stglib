@@ -7,8 +7,8 @@ import xarray as xr
 
 from .core import qaqc, utils
 
-    
-def read_troll(filnam,skiprows,names):
+
+def read_troll(filnam, skiprows, names):
     """Read data from an In-Situ Rugged TROLL 100 .csv file into an xarray Dataset.
 
     Parameters
@@ -30,7 +30,9 @@ def read_troll(filnam,skiprows,names):
     )
 
     # Clean up trailing comma columns or parsing anomalies
-    troll = troll.loc[:, ~troll.columns.str.contains('^Unnamed|^Extra_Empty_Col', na=False)]
+    troll = troll.loc[
+        :, ~troll.columns.str.contains("^Unnamed|^Extra_Empty_Col", na=False)
+    ]
 
     # Read time column
     troll["DateTime"] = troll["DateTime"].astype(str).str.strip()
@@ -91,7 +93,7 @@ def csv_to_cdf(metadata):
     cdf_filename = ds.attrs["filename"] + "-raw.cdf"
     ds.to_netcdf(cdf_filename, unlimited_dims=["time"])
 
-    print("Finished writing data to %s" % cdf_filename)
+    print(f"Finished writing data to {cdf_filename}")
     return ds
 
 
@@ -177,12 +179,8 @@ def ds_add_attrs(ds):
 
 def get_header_metadata(filnam):
     """Extract serial number, instrument type, and firmware version from the file header."""
-    metadata = {
-        "serial_number": None,
-        "instrument_type": None,
-        "fwversion": None
-    }
-    
+    metadata = {"serial_number": None, "instrument_type": None, "fwversion": None}
+
     with open(filnam, encoding="utf-8-sig") as f:
         for line in f:
             if line.startswith("Serial Number"):
@@ -191,15 +189,17 @@ def get_header_metadata(filnam):
                 metadata["instrument_type"] = line.split(",")[1].strip()
             elif line.startswith("Firmware Version"):
                 metadata["fwversion"] = line.split(",")[1].strip()
-                
+
             # Break early if we found all three to save time
             if all(metadata.values()):
                 return metadata
 
     # Fallback error messaging if anything critical is completely missing
     if not metadata["serial_number"]:
-        raise ValueError("Could not find serial number, instrument type, or firmware version in file header.")
-        
+        raise ValueError(
+            "Could not find serial number, instrument type, or firmware version in file header."
+        )
+
     return metadata
 
 
@@ -245,9 +245,7 @@ def get_col_names(filnam):
         elif clean_name == "":
             colnames.append("Extra_Empty_Col")
         else:
-            colnames.append(
-                strip_non_printable(clean_name).replace(" ", "_")
-            )
+            colnames.append(strip_non_printable(clean_name).replace(" ", "_"))
 
     return colnames
 
