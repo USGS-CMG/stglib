@@ -265,8 +265,9 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
         raise KeyError("data_type not recognized")
 
     delayed_obj = ds.to_netcdf(nc_out, compute=False)
+    # avoid potential deadlock with synchronous, since HDF5/netCDF-C is not thread safe
     with ProgressBar():
-        delayed_obj.compute()
+        delayed_obj.compute(scheduler="synchronous")
     print("Done writing netCDF file", nc_out)
 
     utils.check_compliance(nc_out, conventions=ds.attrs["Conventions"])
@@ -499,8 +500,9 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
             raise KeyError("data_type not recognized")
 
         delayed_obj = ds.to_netcdf(nc_out, compute=False)
+        # avoid potential deadlock with synchronous
         with ProgressBar():
-            delayed_obj.compute()
+            delayed_obj.compute(scheduler="synchronous")
         print("Done writing netCDF file", nc_out)
 
         utils.check_compliance(nc_out, conventions=ds.attrs["Conventions"])

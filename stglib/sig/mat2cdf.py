@@ -1,4 +1,3 @@
-import datetime as dt
 import glob
 import re
 import time
@@ -12,11 +11,16 @@ from tqdm import tqdm
 from ..aqd import aqdutils
 from ..core import utils
 
+# MATLAB serial date number for the Unix epoch (1970-01-01)
+_MATLAB_DATENUM_UNIX_EPOCH = 719529.0
+
 
 def matlab2datetime(matlab_datenum):
-    day = dt.datetime.fromordinal(int(matlab_datenum))
-    dayfrac = dt.timedelta(days=matlab_datenum % 1) - dt.timedelta(days=366)
-    return day + dayfrac
+    days = np.asarray(matlab_datenum, dtype="float64")
+    delta = np.round((days - _MATLAB_DATENUM_UNIX_EPOCH) * 86400.0 * 1e6).astype(
+        "timedelta64[us]"
+    )
+    return np.datetime64("1970-01-01", "us") + delta
 
 
 def load_mat_file(filnam):
@@ -108,7 +112,7 @@ def load_mat_file(filnam):
     ):
         dsbra = xr.Dataset()
         dsbra["time"] = xr.DataArray(
-            [matlab2datetime(x) for x in mat["Data"]["BurstRawAltimeter_Time"]],
+            matlab2datetime(mat["Data"]["BurstRawAltimeter_Time"]),
             dims="time",
         )
         dsbra["time"] = pd.DatetimeIndex(dsbra["time"])
@@ -116,11 +120,11 @@ def load_mat_file(filnam):
         dsbra.attrs["data_type"] = "BurstRawAltimeter"
         ds_dict["dsbra"] = dsbra
 
+    # IBurst
     if (
         mat["Config"]["Plan_BurstEnabled"] == "True"
         and mat["Config"]["Burst_NBeams"] == 5
     ):
-        # IBurst
         if (
             mat["Config"]["Burst_HighResolution5"] == "True"
             and "IBurstHR_Time" in mat["Data"]
@@ -128,7 +132,7 @@ def load_mat_file(filnam):
             dsi = xr.Dataset()
             dsi["time"] = pd.DatetimeIndex(
                 xr.DataArray(
-                    [matlab2datetime(x) for x in mat["Data"]["IBurstHR_Time"]],
+                    matlab2datetime(mat["Data"]["IBurstHR_Time"]),
                     dims="time",
                 )
             )
@@ -141,7 +145,7 @@ def load_mat_file(filnam):
             dsi = xr.Dataset()
             dsi["time"] = pd.DatetimeIndex(
                 xr.DataArray(
-                    [matlab2datetime(x) for x in mat["Data"]["IBurst_Time"]],
+                    matlab2datetime(mat["Data"]["IBurst_Time"]),
                     dims="time",
                 )
             )
@@ -150,8 +154,8 @@ def load_mat_file(filnam):
             dsi.attrs["data_type"] = "IBurst"
             ds_dict["dsi"] = dsi
 
+    # Burst
     if mat["Config"]["Plan_BurstEnabled"] == "True":
-        # Burst
         if (
             mat["Config"]["Burst_HighResolution"] == "True"
             and "BurstHR_Time" in mat["Data"]
@@ -159,7 +163,7 @@ def load_mat_file(filnam):
             dsb = xr.Dataset()
             dsb["time"] = pd.DatetimeIndex(
                 xr.DataArray(
-                    [matlab2datetime(x) for x in mat["Data"]["BurstHR_Time"]],
+                    matlab2datetime(mat["Data"]["BurstHR_Time"]),
                     dims="time",
                 )
             )
@@ -172,7 +176,7 @@ def load_mat_file(filnam):
             dsb = xr.Dataset()
             dsb["time"] = pd.DatetimeIndex(
                 xr.DataArray(
-                    [matlab2datetime(x) for x in mat["Data"]["Burst_Time"]],
+                    matlab2datetime(mat["Data"]["Burst_Time"]),
                     dims="time",
                 )
             )
@@ -192,10 +196,7 @@ def load_mat_file(filnam):
             dse1 = xr.Dataset()
             dse1["time"] = pd.DatetimeIndex(
                 xr.DataArray(
-                    [
-                        matlab2datetime(x)
-                        for x in mat["Data"][f"Echo1Bin1_{freq1}kHz_Time"]
-                    ],
+                    matlab2datetime(mat["Data"][f"Echo1Bin1_{freq1}kHz_Time"]),
                     dims="time",
                 )
             )
@@ -204,12 +205,12 @@ def load_mat_file(filnam):
             dse1.attrs["data_type"] = "EchoSounder"
             ds_dict["dse1"] = dse1
 
+    # Average
     if mat["Config"]["Plan_AverageEnabled"] == "True" and "Average_Time" in mat["Data"]:
-        # Average
         dsa = xr.Dataset()
         dsa["time"] = pd.DatetimeIndex(
             xr.DataArray(
-                [matlab2datetime(x) for x in mat["Data"]["Average_Time"]],
+                matlab2datetime(mat["Data"]["Average_Time"]),
                 dims="time",
             )
         )
@@ -224,11 +225,10 @@ def load_mat_file(filnam):
         and mat["Config"]["Alt_Plan_AverageEnabled"] == "True"
         and "Alt_Average_Time" in mat["Data"]
     ):
-        # Alt Average
         dsalt = xr.Dataset()
         dsalt["time"] = pd.DatetimeIndex(
             xr.DataArray(
-                [matlab2datetime(x) for x in mat["Data"]["Alt_Average_Time"]],
+                matlab2datetime(mat["Data"]["Alt_Average_Time"]),
                 dims="time",
             )
         )
@@ -248,7 +248,7 @@ def load_mat_file(filnam):
         ):
             dsaltbra = xr.Dataset()
             dsaltbra["time"] = xr.DataArray(
-                [matlab2datetime(x) for x in mat["Data"]["Alt_BurstRawAltimeter_Time"]],
+                matlab2datetime(mat["Data"]["Alt_BurstRawAltimeter_Time"]),
                 dims="time",
             )
             dsaltbra["time"] = pd.DatetimeIndex(dsaltbra["time"])
@@ -268,7 +268,7 @@ def load_mat_file(filnam):
                 dsaltbi = xr.Dataset()
                 dsaltbi["time"] = pd.DatetimeIndex(
                     xr.DataArray(
-                        [matlab2datetime(x) for x in mat["Data"]["Alt_IBurstHR_Time"]],
+                        matlab2datetime(mat["Data"]["Alt_IBurstHR_Time"]),
                         dims="time",
                     )
                 )
@@ -281,7 +281,7 @@ def load_mat_file(filnam):
                 dsaltbi = xr.Dataset()
                 dsaltbi["time"] = pd.DatetimeIndex(
                     xr.DataArray(
-                        [matlab2datetime(x) for x in mat["Data"]["Alt_IBurst_Time"]],
+                        matlab2datetime(mat["Data"]["Alt_IBurst_Time"]),
                         dims="time",
                     )
                 )
@@ -300,7 +300,7 @@ def load_mat_file(filnam):
                 dsaltb = xr.Dataset()
                 dsaltb["time"] = pd.DatetimeIndex(
                     xr.DataArray(
-                        [matlab2datetime(x) for x in mat["Data"]["Alt_BurstHR_Time"]],
+                        matlab2datetime(mat["Data"]["Alt_BurstHR_Time"]),
                         dims="time",
                     )
                 )
@@ -313,7 +313,7 @@ def load_mat_file(filnam):
                 dsaltb = xr.Dataset()
                 dsaltb["time"] = pd.DatetimeIndex(
                     xr.DataArray(
-                        [matlab2datetime(x) for x in mat["Data"]["Alt_Burst_Time"]],
+                        matlab2datetime(mat["Data"]["Alt_Burst_Time"]),
                         dims="time",
                     )
                 )
@@ -333,10 +333,7 @@ def load_mat_file(filnam):
                 dsalte1 = xr.Dataset()
                 dsalte1["time"] = pd.DatetimeIndex(
                     xr.DataArray(
-                        [
-                            matlab2datetime(x)
-                            for x in mat["Data"][f"Alt_Echo1Bin1_{freq1}kHz_Time"]
-                        ],
+                        matlab2datetime(mat["Data"][f"Alt_Echo1Bin1_{freq1}kHz_Time"]),
                         dims="time",
                     )
                 )
@@ -782,8 +779,9 @@ def mat_to_cdf(metadata):
         cdf_filename = prefix + ds.attrs["filename"] + f"_{ftype}-raw.cdf"
         print(f"writing {ftype} to netcdf")
         delayed_obj = ds.to_netcdf(cdf_filename, compute=False)
+        # avoid potential deadlock with synchronous, since HDF5/netCDF-C is not thread safe
         with ProgressBar():
-            delayed_obj.compute()
+            delayed_obj.compute(scheduler="synchronous")
 
         print(f"Finished writing data to {cdf_filename}")
 
