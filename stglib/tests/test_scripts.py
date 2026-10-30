@@ -142,7 +142,7 @@ def test_aqd_wvs():
             zip_ref.extractall("stglib/tests/data/")
     aqd_wvs_raw("glob_attbel5C.txt", "BEL5C_wvsconfig.yaml")
     aqd_wvs_nc("BEL19B5C04aqdwv-raw.cdf", atmpres="atmpres-BEL5Cwvs.cdf")
-    aqd_wvs_wvs("BEL19B5C04aqdwvb-cal.nc")
+    aqd_wvs_wvs("BEL19B5C04aqdwvb.nc")
 
 
 def aqdturnaround(basefile):
@@ -280,7 +280,7 @@ def test_rbr():
     rbr_nc("LP13_s3d1_2025rbr-raw.cdf")
     rbr_wvs("LP13_s3d1_2025rbrb.nc")
 
-    # rbr_diwasp("11512Cdwcont-cal.nc") #need P_1c variable for this test to work
+    # rbr_diwasp("11512Cdwcont.nc") #need P_1c variable for this test to work
 
 
 def test_rbr_profile():
@@ -478,7 +478,7 @@ def test_tb():
         zip_ref.extractall("stglib/tests/data/")
     tb_raw("TB_glob_att.txt", "TB_config.yaml")
     tb_nc("example_TruBlue-raw.cdf")
-    tb_wvs("example_TruBlue-cont-cal.nc")
+    tb_wvs("example_TruBlue-cont.nc")
 
 
 def glx_dat(glob_att, config_yaml):

@@ -65,7 +65,7 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     # Write to .nc file
     print("Writing cleaned/trimmed data to .nc file")
     if "sample" in ds:
-        nc_filename = ds.attrs["filename"] + "b-cal.nc"
+        nc_filename = ds.attrs["filename"] + "b.nc"
     else:
         nc_filename = ds.attrs["filename"] + "-a.nc"
 

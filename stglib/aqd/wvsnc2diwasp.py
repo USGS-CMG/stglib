@@ -104,7 +104,7 @@ def nc_to_diwasp(nc_filename):
 
     ds = utils.ds_add_diwasp_history(ds)
 
-    nc_filename = ds.attrs["filename"] + "wvs_diwasp-cal.nc"
+    nc_filename = ds.attrs["filename"] + "wvs_diwasp.nc"
 
     print("Writing to netCDF")
 

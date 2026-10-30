@@ -148,7 +148,7 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
 
     # Write to .nc file
     print("Writing cleaned/trimmed data to .nc file")
-    nc_filename = ds.attrs["filename"] + "-cont-cal.nc"
+    nc_filename = ds.attrs["filename"] + "-cont.nc"
 
     ds.to_netcdf(
         nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}

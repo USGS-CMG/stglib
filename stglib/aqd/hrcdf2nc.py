@@ -134,9 +134,9 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     VEL = utils.add_standard_names(VEL)
 
     if "prefix" in VEL.attrs:
-        nc_filename = VEL.attrs["prefix"] + VEL.attrs["filename"] + "b-cal.nc"
+        nc_filename = VEL.attrs["prefix"] + VEL.attrs["filename"] + "b.nc"
     else:
-        nc_filename = VEL.attrs["filename"] + "b-cal.nc"
+        nc_filename = VEL.attrs["filename"] + "b.nc"
 
     VEL.to_netcdf(nc_filename, encoding={"time": {"dtype": "i4"}})
     utils.check_compliance(nc_filename, conventions=VEL.attrs["Conventions"])

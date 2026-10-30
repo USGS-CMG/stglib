@@ -252,7 +252,9 @@ def do_split_profiles(ds):
                 f"All NaN values encountered for profile {profile}; not writing this cast to netCDF"
             )
         else:
-            nc_filename = f"{dss.attrs['filename']}prof_{str(profile).zfill(max_profile_len)}-cal.nc"
+            nc_filename = (
+                f"{dss.attrs['filename']}prof_{str(profile).zfill(max_profile_len)}.nc"
+            )
 
             # the old unlimited_dims of obs sticks around, so need to specify empty
             dss.to_netcdf(nc_filename, unlimited_dims=[])
