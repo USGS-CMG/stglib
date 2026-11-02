@@ -69,8 +69,8 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     else:
         nc_filename = ds.attrs["filename"] + "-a.nc"
 
-    ds.to_netcdf(
-        nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
+    utils.write_netcdf(
+        ds, nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
     )
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
     print("Done writing netCDF file", nc_filename)
@@ -82,8 +82,11 @@ def cdf_to_nc(cdf_filename, atmpres=False):
         # need to recompute min/max on averaged values
         dsm = utils.add_min_max(dsm, exclude_vars=["RSlower", "RSmedian", "RSupper"])
 
-        dsm.to_netcdf(
-            nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
+        utils.write_netcdf(
+            dsm,
+            nc_filename,
+            unlimited_dims=["time"],
+            encoding={"time": {"dtype": "i4"}},
         )
         utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
         print("Done writing netCDF file", nc_filename)

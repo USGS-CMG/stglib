@@ -138,7 +138,7 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     else:
         nc_filename = VEL.attrs["filename"] + "b.nc"
 
-    VEL.to_netcdf(nc_filename, encoding={"time": {"dtype": "i4"}})
+    utils.write_netcdf(VEL, nc_filename, encoding={"time": {"dtype": "i4"}})
     utils.check_compliance(nc_filename, conventions=VEL.attrs["Conventions"])
 
     print("Done writing netCDF file", nc_filename)
@@ -164,14 +164,12 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     # assign min/max
     VEL = utils.add_min_max(VEL)
 
-    VEL = utils.ds_coord_no_fillvalue(VEL)
-
     if "prefix" in VEL.attrs:
         nc_filename = VEL.attrs["prefix"] + VEL.attrs["filename"] + "-a.nc"
     else:
         nc_filename = VEL.attrs["filename"] + "-a.nc"
 
-    VEL.to_netcdf(nc_filename, encoding={"time": {"dtype": "i4"}})
+    utils.write_netcdf(VEL, nc_filename, encoding={"time": {"dtype": "i4"}})
     utils.check_compliance(nc_filename, conventions=VEL.attrs["Conventions"])
 
     print("Done writing burst averaged netCDF file", nc_filename)

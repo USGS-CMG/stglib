@@ -155,15 +155,15 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     print("Writing cleaned/trimmed data to .nc file")
 
     nc_filename = dsflow.attrs["filename"] + "flow-a.nc"
-    dsflow.to_netcdf(
-        nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
+    utils.write_netcdf(
+        dsflow, nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
     )
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
     print("Done writing netCDF file", nc_filename)
 
     nc_filename = dsprof.attrs["filename"] + "prof-a.nc"
-    dsprof.to_netcdf(
-        nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
+    utils.write_netcdf(
+        dsprof, nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
     )
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
     print("Done writing netCDF file", nc_filename)
@@ -846,8 +846,6 @@ def ds_add_attrs(ds):
         )
 
     # Update attributes for EPIC and STG compliance
-    ds = utils.ds_coord_no_fillvalue(ds)
-
     ds["time"].attrs.update(
         {"standard_name": "time", "axis": "T", "long_name": "time (UTC)"}
     )

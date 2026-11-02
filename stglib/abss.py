@@ -104,7 +104,6 @@ def cdf2nc(cdf_filename, atmpres=False):
     ds = attrs.ds_add_attrs(ds)
     ds = var_encoding(ds)
     ds = time_encoding(ds)
-    ds = utils.ds_coord_no_fillvalue(ds)
 
     create_nc(ds)
 
@@ -138,8 +137,6 @@ def cdf2nc(cdf_filename, atmpres=False):
     ds = utils.ds_add_lat_lon(ds)
     ds = utils.add_min_max(ds)
     ds = time_encoding(ds)
-
-    ds = utils.ds_coord_no_fillvalue(ds)
 
     create_average_nc(ds)
 
@@ -547,8 +544,8 @@ def create_nc(ds):
     # configure burst file
     nc_burst_filename = ds.attrs["filename"] + "b.nc"
 
-    delayed_obj = ds.to_netcdf(
-        nc_burst_filename, unlimited_dims=["time"], compute=False
+    delayed_obj = utils.write_netcdf(
+        ds, nc_burst_filename, unlimited_dims=["time"], compute=False
     )
 
     with ProgressBar():
@@ -567,7 +564,7 @@ def create_average_nc(ds):
     else:
         nc_averaged_filename = ds.attrs["filename"] + "b-a.nc"
 
-    delayed_obj = ds.to_netcdf(nc_averaged_filename, compute=False)
+    delayed_obj = utils.write_netcdf(ds, nc_averaged_filename, compute=False)
 
     with ProgressBar():
         delayed_obj.compute(scheduler="synchronous")

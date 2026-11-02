@@ -1188,8 +1188,6 @@ def ds_add_attrs(ds, waves=False, hr=False, inst_type="AQD"):
                 )
 
     # Update attributes for EPIC and STG compliance
-    ds = utils.ds_coord_no_fillvalue(ds)
-
     ds["time"].attrs.update(
         {"standard_name": "time", "axis": "T", "long_name": "time (UTC)"}
     )

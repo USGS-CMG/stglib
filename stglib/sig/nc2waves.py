@@ -137,7 +137,7 @@ def nc_to_waves(nc_filename, salwtemp=None):
     else:
         nc_filename = ds.attrs["filename"] + "s-a.nc"
 
-    ds.to_netcdf(nc_filename, unlimited_dims=["time"])
+    utils.write_netcdf(ds, nc_filename, unlimited_dims=["time"])
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
 
     print("Done writing netCDF file", nc_filename)
@@ -318,7 +318,7 @@ def nc_to_diwasp(nc_filename, salwtemp=None):
 
     nc_filename = ds.attrs["filename"] + "s_diwasp-a.nc"
 
-    ds.to_netcdf(nc_filename, unlimited_dims=["time"])
+    utils.write_netcdf(ds, nc_filename, unlimited_dims=["time"])
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
 
     print("Done writing netCDF file", nc_filename)

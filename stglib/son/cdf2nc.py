@@ -88,14 +88,13 @@ def cdf_to_nc(cdf_filename, height=None):
     ds = utils.add_start_stop_time(ds)
     ds = utils.add_min_max(ds)
     ds = utils.add_delta_t(ds)
-    ds = utils.ds_coord_no_fillvalue(ds)
 
     # Write to .nc file
     print("Writing cleaned/trimmed data to .nc file")
     nc_filename = f"{ds.attrs['filename']}b_{ds.attrs['SONRange']!s}m.nc"
 
-    ds.to_netcdf(
-        nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
+    utils.write_netcdf(
+        ds, nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
     )
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
 
@@ -124,8 +123,11 @@ def cdf_to_nc(cdf_filename, height=None):
     print("Writing averaged data to .nc file")
     nc_avg_filename = f"{ds_avg.attrs['filename']}b_{ds.attrs['SONRange']!s}m-a.nc"
 
-    ds_avg.to_netcdf(
-        nc_avg_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
+    utils.write_netcdf(
+        ds_avg,
+        nc_avg_filename,
+        unlimited_dims=["time"],
+        encoding={"time": {"dtype": "i4"}},
     )
 
     utils.check_compliance(nc_avg_filename, conventions=ds_avg.attrs["Conventions"])

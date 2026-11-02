@@ -8,8 +8,6 @@ def ds_add_attrs(ds):
     Add attributes: units, standard name from CF website, long names
     """
 
-    ds = utils.ds_coord_no_fillvalue(ds)
-
     ds["time"].attrs.update(
         {"standard_name": "time", "axis": "T", "long_name": "time (UTC)"}
     )

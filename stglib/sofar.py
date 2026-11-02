@@ -194,7 +194,9 @@ def cdf_to_nc(cdf_filename):
         nc_filename = f"{ds.attrs['filename']}{stub}.nc"
         print(f"Writing cleaned/trimmed data to {nc_filename} file")
 
-        subdatasets[tcoord].to_netcdf(nc_filename, encoding={"time": {"dtype": "i4"}})
+        utils.write_netcdf(
+            subdatasets[tcoord], nc_filename, encoding={"time": {"dtype": "i4"}}
+        )
 
         utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
         print("Done writing netCDF file", nc_filename)
@@ -216,7 +218,7 @@ def cdf_to_nc(cdf_filename):
             "comment"
         ] = "Value reindexed from nearest location fix (within 1 minute)"
     nc_filename = f"{ds.attrs['filename']}.nc"
-    dsall.to_netcdf(nc_filename, encoding={"time": {"dtype": "i4"}})
+    utils.write_netcdf(dsall, nc_filename, encoding={"time": {"dtype": "i4"}})
 
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
     print("Done writing netCDF file", nc_filename)
@@ -242,7 +244,6 @@ def ds_rename_vars(ds):
 
 def ds_add_attrs(ds):
     """Add CF-compliant attributes to Sofar Spotter dataset variables."""
-    ds = utils.ds_coord_no_fillvalue(ds)
 
     if "temperature" in ds:
         ds["temperature"].attrs.update(

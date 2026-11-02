@@ -170,8 +170,6 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
 
     ds = drop_unused_dims(ds)
 
-    ds = utils.ds_coord_no_fillvalue(ds)
-
     ds = drop_attrs(ds)
 
     # if BURST sample mode shape data into burst shape
@@ -264,7 +262,7 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
     else:
         raise KeyError("data_type not recognized")
 
-    delayed_obj = ds.to_netcdf(nc_out, compute=False)
+    delayed_obj = utils.write_netcdf(ds, nc_out, compute=False)
     # avoid potential deadlock with synchronous, since HDF5/netCDF-C is not thread safe
     with ProgressBar():
         delayed_obj.compute(scheduler="synchronous")
@@ -421,8 +419,6 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
         # add latitude and longitude to avg file
         ds = utils.ds_add_lat_lon(ds)
 
-        ds = utils.ds_coord_no_fillvalue(ds)
-
         ds = qaqc.drop_vars(ds)
 
         """
@@ -499,7 +495,7 @@ def cdf_to_nc(cdf_filename, atmpres=None, salwtemp=None):
         else:
             raise KeyError("data_type not recognized")
 
-        delayed_obj = ds.to_netcdf(nc_out, compute=False)
+        delayed_obj = utils.write_netcdf(ds, nc_out, compute=False)
         # avoid potential deadlock with synchronous
         with ProgressBar():
             delayed_obj.compute(scheduler="synchronous")

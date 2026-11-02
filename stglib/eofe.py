@@ -114,7 +114,6 @@ def cdf_to_nc(cdf_filename):
     ds = utils.clip_ds(ds)
     ds = utils.add_min_max(ds)
     ds = utils.ds_add_lat_lon(ds)
-    ds = utils.ds_coord_no_fillvalue(ds)
     ds = utils.add_start_stop_time(ds)
     ds = utils.check_time_encoding(ds)
 
@@ -122,7 +121,8 @@ def cdf_to_nc(cdf_filename):
     print("Writing cleaned/trimmed burst data and averaged burst data to .nc file")
     nc_filename = ds.attrs["filename"] + "b.nc"
 
-    ds.to_netcdf(
+    utils.write_netcdf(
+        ds,
         nc_filename,
         unlimited_dims=["time"],
         encoding={"sample": {"dtype": "i4"}},
@@ -149,7 +149,8 @@ def cdf_to_nc(cdf_filename):
 
     nc_filename = ds.attrs["filename"] + "b-a.nc"
 
-    ds.to_netcdf(
+    utils.write_netcdf(
+        ds,
         nc_filename,
         unlimited_dims=["time"],
     )

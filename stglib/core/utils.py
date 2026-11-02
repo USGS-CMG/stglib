@@ -310,41 +310,26 @@ def ds_add_pydiwasp_history(ds):
 
 
 def ds_coord_no_fillvalue(ds):
-    for var in [
-        "latitude",
-        "longitude",
-        "depth",
-        "time",
-        "time2",
-        "time_cf",
-        "time_2d",
-        "time_cf_2d",
-        "epic_time",
-        "epic_time2",
-        "epic_time_2d",
-        "epic_time2_2d",
-        "TransMatrix",
-        "direction",
-        "sample",
-        "frequency",
-        "z",
-        "x",
-        "y",
-        "bindist",
-        "zsen",
-        "depthsen",
-        "sweep",
-        "scan",
-        "points",
-        "xdcr_freq",
-        "zpres",
-        "zai1",
-        "zai2",
-    ]:
-        if var in ds:
-            ds[var].encoding["_FillValue"] = None
+    """Remove _FillValue from all coordinate variables for CF compliance."""
+    for var in ds.coords:
+        ds[var].encoding["_FillValue"] = None
 
     return ds
+
+
+def write_netcdf(ds, filename, **kwargs):
+    """Write a Dataset to a netCDF (.nc) file with CF-compliant coordinates."""
+    ds = ds_coord_no_fillvalue(ds)
+
+    # Carry the _FillValue removal over for coordinates
+    if kwargs.get("encoding"):
+        encoding = {k: dict(v) for k, v in kwargs["encoding"].items()}
+        for var in encoding:
+            if var in ds.coords:
+                encoding[var].setdefault("_FillValue", None)
+        kwargs["encoding"] = encoding
+
+    return ds.to_netcdf(filename, **kwargs)
 
 
 def add_standard_names(ds):
@@ -406,8 +391,6 @@ def ds_add_wave_attrs(ds):
     """
 
     # Update attributes for EPIC and STG compliance
-    ds = ds_coord_no_fillvalue(ds)
-
     ds["time"].attrs.update(
         {"standard_name": "time", "axis": "T", "long_name": "time (UTC)"}
     )

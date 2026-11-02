@@ -32,14 +32,13 @@ def nc_to_xy(nc_filename):
 
     # Run utilities
     ds = utils.add_min_max(ds)
-    ds = utils.ds_coord_no_fillvalue(ds)
 
     # Write to .nc file
     print("Writing xy data to .nc file")
     nc_filename = f"{ds.attrs['filename']}b_{ds.attrs['SONRange']!s}m-xy.nc"
 
-    ds.to_netcdf(
-        nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
+    utils.write_netcdf(
+        ds, nc_filename, unlimited_dims=["time"], encoding={"time": {"dtype": "i4"}}
     )
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
 

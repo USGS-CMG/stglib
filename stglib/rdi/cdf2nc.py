@@ -95,7 +95,7 @@ def cdf_to_nc(cdf_filename, atmpres=None):
 
     ds = utils.check_time_encoding(ds)
 
-    ds.to_netcdf(nc_filename)
+    utils.write_netcdf(ds, nc_filename)
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
 
     print("Done writing netCDF file", nc_filename)

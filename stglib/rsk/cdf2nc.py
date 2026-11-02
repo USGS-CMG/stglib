@@ -85,7 +85,6 @@ def cdf_to_nc(
 
     ds = qaqc.drop_vars(ds)  # Needs to happen after create_water_level
     ds = utils.add_start_stop_time(ds)
-    ds = utils.ds_coord_no_fillvalue(ds)
     ds = utils.add_history(ds)
     ds = dw_add_delta_t(ds)
     # create SSC variable if requested
@@ -143,9 +142,9 @@ def cdf_to_nc(
             nc_filename = ds.attrs["filename"] + "-a.nc"
 
         if is_profile:
-            ds.to_netcdf(nc_filename, format=format, unlimited_dims=["obs"])
+            utils.write_netcdf(ds, nc_filename, format=format, unlimited_dims=["obs"])
         else:
-            ds.to_netcdf(nc_filename, format=format, unlimited_dims=["time"])
+            utils.write_netcdf(ds, nc_filename, format=format, unlimited_dims=["time"])
         utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
         print("Done writing netCDF file", nc_filename)
 
@@ -257,7 +256,7 @@ def do_split_profiles(ds):
             )
 
             # the old unlimited_dims of obs sticks around, so need to specify empty
-            dss.to_netcdf(nc_filename, unlimited_dims=[])
+            utils.write_netcdf(dss, nc_filename, unlimited_dims=[])
             print("Done writing netCDF file", nc_filename)
 
 
@@ -319,8 +318,6 @@ def trim_min(ds, var):
 
 def ds_add_attrs(ds, is_profile):
     # Update attributes for EPIC and STG compliance
-    ds = utils.ds_coord_no_fillvalue(ds)
-
     ds["time"].attrs.update(
         {"standard_name": "time", "axis": "T", "long_name": "time (UTC)"}
     )

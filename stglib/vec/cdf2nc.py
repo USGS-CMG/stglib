@@ -120,8 +120,6 @@ def cdf_to_nc(cdf_filename, atmpres=False):
 
     ds = var_encoding(ds)
 
-    ds = utils.ds_coord_no_fillvalue(ds)
-
     ds = reorder_dims(ds)
 
     if "chunks" in ds.attrs:
@@ -198,8 +196,6 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     ds = time_encoding(ds)
 
     ds = utils.add_delta_t(ds)
-
-    ds = utils.ds_coord_no_fillvalue(ds)
 
     create_average_nc(ds)
 
@@ -744,7 +740,7 @@ def create_nc(ds):
     else:
         nc_filename = ds.attrs["filename"] + "b.nc"
 
-    delayed_obj = ds.to_netcdf(nc_filename, compute=False)
+    delayed_obj = utils.write_netcdf(ds, nc_filename, compute=False)
 
     with ProgressBar():
         delayed_obj.compute()
@@ -932,7 +928,7 @@ def create_average_nc(ds):
     else:
         nc_filename = ds.attrs["filename"] + "b-a.nc"
 
-    delayed_obj = ds.to_netcdf(nc_filename, compute=False)
+    delayed_obj = utils.write_netcdf(ds, nc_filename, compute=False)
 
     with ProgressBar():
         delayed_obj.compute()

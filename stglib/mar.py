@@ -120,7 +120,6 @@ def _cdf_to_nc(cdf_filename):
     ds = utils.create_nominal_instrument_depth(ds)
     ds = utils.add_start_stop_time(ds)
     ds = utils.add_min_max(ds)
-    ds = utils.ds_coord_no_fillvalue(ds)
     ds = utils.check_time_encoding(ds)
 
     # Write to .nc file
@@ -128,7 +127,9 @@ def _cdf_to_nc(cdf_filename):
     nc_filename = ds.attrs["filename"] + "b.nc"
 
     # Use the synchronous dask scheduler for the write to avoid CI deadlock
-    delayed_obj = ds.to_netcdf(nc_filename, unlimited_dims=["time"], compute=False)
+    delayed_obj = utils.write_netcdf(
+        ds, nc_filename, unlimited_dims=["time"], compute=False
+    )
     delayed_obj.compute(scheduler="synchronous")
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
 
@@ -181,7 +182,6 @@ def _cdf_to_nc(cdf_filename):
         ds_avg = utils.add_start_stop_time(ds_avg)
         ds_avg = utils.add_min_max(ds_avg)
         ds_avg = utils.add_delta_t(ds_avg)
-        ds_avg = utils.ds_coord_no_fillvalue(ds_avg)
         ds_avg = utils.check_time_encoding(ds_avg)
 
         # Write to .nc file
@@ -189,8 +189,8 @@ def _cdf_to_nc(cdf_filename):
         nc_filename = ds_avg.attrs["filename"] + "b-a.nc"
 
         # Use the synchronous dask scheduler to avoid CI deadlock
-        delayed_obj = ds_avg.to_netcdf(
-            nc_filename, unlimited_dims=["time"], compute=False
+        delayed_obj = utils.write_netcdf(
+            ds_avg, nc_filename, unlimited_dims=["time"], compute=False
         )
         delayed_obj.compute(scheduler="synchronous")
         utils.check_compliance(nc_filename, conventions=ds_avg.attrs["Conventions"])

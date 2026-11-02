@@ -54,8 +54,6 @@ def wad_to_cdf(metadata, writefile=True):
     ds.attrs["sample_interval"] = 1 / fs
     ds.attrs["samples_per_burst"] = ds.attrs["WaveNumberOfSamples"]
 
-    ds = utils.ds_coord_no_fillvalue(ds)
-
     ds = aqdutils.update_attrs(ds, waves=True)
 
     # need to drop datetime
