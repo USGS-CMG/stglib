@@ -9,8 +9,21 @@ import xarray as xr
 from . import filter, utils
 
 
-def call_qaqc(ds):
-    """Run all QAQC functions. Only those called in the yaml file will be implemented.  If you add a new QAQC function, be sure to add it here too."""
+def call_qaqc(ds, fill_funcs=None):
+    """Run all QAQC functions. Only those called in the yaml file will be implemented.  If you add a new QAQC function, be sure to add it here too.
+
+    Parameters
+    ----------
+    ds : xarray.Dataset
+        The dataset to QAQC.
+    fill_funcs : callable or list of callables, optional
+        Instrument-specific fill/screening functions, used by velocity profilers
+    """
+
+    if fill_funcs is None:
+        fill_funcs = []
+    elif callable(fill_funcs):
+        fill_funcs = [fill_funcs]
 
     raw_vars = snapshot_raw_vars(ds)
 
@@ -46,6 +59,12 @@ def call_qaqc(ds):
 
         ds = trim_bad_ens(ds, var)
         ds = trim_bad_ens_indiv(ds, var)
+
+        ds = trim_single_bins(ds, var)
+
+    # instrument-specific fills
+    for fill_func in fill_funcs:
+        ds = fill_func(ds)
 
     for var in ds.data_vars:
         ds = trim_mask_expr(ds, var)  # re-run and check for masking
@@ -118,6 +137,21 @@ def add_raw_vars(ds, raw_vars):
             ds,
             f"Created raw copy of {source} as {rawvar} at user request via keep_raw_vars.",
         )
+
+    return ds
+
+
+def trim_single_bins(ds, var):
+    """Remove isolated single velocity bins (profiler-specific, gated by attr)."""
+    if var + "_trim_single_bins" in ds.attrs:
+        print(f"{var}: Trimming single velocity bins")
+
+        singlebins = (~ds[var].isnull()).sum(dim="z") != 1
+        ds[var] = ds[var].where(singlebins)
+
+        notetxt = f"Single {var} velocity bins removed. "
+
+        ds = utils.insert_note(ds, var, notetxt)
 
     return ds
 

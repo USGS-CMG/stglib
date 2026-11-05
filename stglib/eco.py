@@ -178,7 +178,7 @@ def cdf_to_nc(cdf_filename):
     # Clip data to in/out water times or via good_ens
     ds = utils.clip_ds(ds)
 
-    ds = eco_qaqc(ds)
+    ds = qaqc.call_qaqc(ds)
 
     utils.turbidity_to_ssc(ds, "Turb")
 
@@ -205,41 +205,3 @@ def cdf_to_nc(cdf_filename):
     )
     utils.check_compliance(nc_filename, conventions=ds.attrs["Conventions"])
     print("Done writing netCDF file", nc_filename)
-
-
-def eco_qaqc(ds):
-    # QA/QC ECO data
-    if "ntu" in ds.attrs["instrument_type"].lower():
-        for var in ["Turb"]:
-            ds = qaqc.trim_min_diff(ds, var)
-
-            ds = qaqc.trim_min_diff_pct(ds, var)
-
-            ds = qaqc.trim_max_diff(ds, var)
-
-            ds = qaqc.trim_max_diff_pct(ds, var)
-
-            ds = qaqc.trim_med_diff(ds, var)
-
-            ds = qaqc.trim_med_diff_pct(ds, var)
-
-            ds = qaqc.trim_maxabs_diff_2d(ds, var)
-
-            ds = qaqc.trim_maxabs_diff(ds, var)
-
-            ds = qaqc.trim_max_std(ds, var)
-
-            ds = qaqc.trim_min(ds, var)
-
-            ds = qaqc.trim_max(ds, var)
-
-            ds = qaqc.trim_bad_ens(ds, var)
-
-            ds = qaqc.trim_std_ratio(ds, var)
-
-        # after check for masking vars by others
-        for var in ["Turb", "Turb_std"]:
-            ds = qaqc.trim_mask(ds, var)
-            ds = qaqc.trim_mask_expr(ds, var)
-
-    return ds

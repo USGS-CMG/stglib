@@ -8,7 +8,7 @@ from dask.diagnostics import ProgressBar
 from tqdm import tqdm
 
 from ..aqd import aqdutils
-from ..core import attrs, filter, qaqc, transform, utils
+from ..core import attrs, qaqc, transform, utils
 
 
 def cdf_to_nc(cdf_filename, atmpres=False):
@@ -65,40 +65,15 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     ds = attrs.ds_add_attrs(ds)
 
     for var in ds.data_vars:
-
-        ds = utils.var_comment(ds, var)
-
         # need to do this or else a "coordinates" attribute with value of "burst" hangs around
         ds[var].encoding["coordinates"] = None
 
-        # check if any filtering before other qaqc
-        ds = filter.apply_butter_filt(ds, var)
-        ds = filter.apply_med_filt(ds, var)
-        ds = qaqc.trim_med_diff(ds, var)
-        ds = qaqc.trim_med_diff_pct(ds, var)
-
-        ds = qaqc.trim_min(ds, var)
-        ds = qaqc.trim_max(ds, var)
-        ds = qaqc.trim_maxabs_diff(ds, var)
-        ds = qaqc.trim_min_diff(ds, var)
-        ds = qaqc.trim_min_diff_pct(ds, var)
-        ds = qaqc.trim_max_diff(ds, var)
-        ds = qaqc.trim_max_diff_pct(ds, var)
-        ds = qaqc.trim_max_blip(ds, var)
-        ds = qaqc.trim_max_blip_pct(ds, var)
-        ds = qaqc.trim_bad_ens(ds, var)
-        ds = qaqc.trim_bad_ens_indiv(ds, var)
-        ds = qaqc.trim_warmup(ds, var)
-
+    # fill velocities by snr/cor thresholds before QAQC masking sees the filled data
     ds = fill_snr(ds)
 
     ds = fill_cor(ds)
 
-    # after check for masking vars by other vars
-    for var in ds.data_vars:
-        ds = qaqc.trim_mask(ds, var)
-        ds = qaqc.trim_mask_expr(ds, var)
-        ds = qaqc.trim_fliers(ds, var)
+    ds = qaqc.call_qaqc(ds)
 
     # Create SSC variable
     utils.turbidity_to_ssc(ds, "AnalogInput1")

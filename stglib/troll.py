@@ -4,8 +4,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from . import exo
-from .core import utils
+from .core import qaqc, utils
 
 
 def csv_to_cdf(metadata):
@@ -80,7 +79,7 @@ def cdf_to_nc(cdf_filename):
 
     ds = ds_drop_vars(ds)
 
-    ds = exo.exo_qaqc(ds)
+    ds = qaqc.call_qaqc(ds)
 
     ds = utils.add_min_max(ds)
 

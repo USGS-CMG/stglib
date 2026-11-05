@@ -1,6 +1,6 @@
 import xarray as xr
 
-from ..core import filter, qaqc, utils
+from ..core import qaqc, utils
 from . import aqdutils
 
 
@@ -85,38 +85,11 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     # Drop unused variables
     VEL = ds_drop(VEL)
 
-    VEL = qaqc.drop_vars(VEL)
-
     # Add EPIC and CMG attributes
     VEL = aqdutils.ds_add_attrs(VEL, hr=True)
 
-    # should function this
-    for var in VEL.data_vars:
-        # check if any filtering before other qaqc
-        VEL = filter.apply_butter_filt(VEL, var)
-        VEL = filter.apply_med_filt(VEL, var)
-
-        VEL = qaqc.trim_min(VEL, var)
-        VEL = qaqc.trim_max(VEL, var)
-        VEL = qaqc.trim_min_diff(VEL, var)
-        VEL = qaqc.trim_min_diff_pct(VEL, var)
-        VEL = qaqc.trim_max_diff(VEL, var)
-        VEL = qaqc.trim_max_diff_pct(VEL, var)
-        VEL = qaqc.trim_med_diff(VEL, var)
-        VEL = qaqc.trim_med_diff_pct(VEL, var)
-        VEL = qaqc.trim_bad_ens(VEL, var)
-        VEL = qaqc.trim_maxabs_diff_2d(VEL, var)
-        VEL = aqdutils.trim_single_bins(VEL, var)
-        VEL = qaqc.trim_fliers(VEL, var)
-
-    # after check for masking vars by other vars
-    for var in VEL.data_vars:
-        VEL = qaqc.trim_mask(VEL, var)
-        VEL = qaqc.trim_mask_expr(VEL, var)
-
-    # fill with AGC and Cor threshold
-    VEL = aqdutils.fill_agc(VEL)
-    VEL = aqdutils.fill_cor(VEL)
+    # Run all QAQC
+    VEL = qaqc.call_qaqc(VEL, fill_funcs=[aqdutils.fill_agc, aqdutils.fill_cor])
 
     # Add min/max values
     VEL = utils.add_min_max(VEL)

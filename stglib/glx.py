@@ -111,15 +111,7 @@ def cdf_to_nc(cdf_filename):
         for var in ds.data_vars:
             ds[var] = ds[var].where(~(ds[var] == float(ds.attrs["fill_value"])), np.nan)
 
-    for v in ["water_level", "brange"]:
-        if v in ds:
-            ds = qaqc.trim_min(ds, v)
-            ds = qaqc.trim_max(ds, v)
-            ds = qaqc.trim_min_diff(ds, v)
-            ds = qaqc.trim_min_diff_pct(ds, v)
-            ds = qaqc.trim_max_diff(ds, v)
-            ds = qaqc.trim_max_diff_pct(ds, v)
-            ds = qaqc.trim_bad_ens(ds, v)
+    ds = qaqc.call_qaqc(ds)
 
     # fill gaps in time series
     ds = fill_time_gaps(ds)

@@ -82,9 +82,10 @@ def cdf_to_nc(cdf_filename, atmpres=None):
 
     ds = aqdutils.ds_rename(ds)
 
-    ds = qaqc.drop_vars(ds)
-
     ds = aqdutils.ds_add_attrs(ds, inst_type="RDI")
+
+    # Run all QAQC
+    ds = qaqc.call_qaqc(ds)
 
     ds = ds.drop_vars(["vel", "corr", "int", "Orient", "pg", "velbeam", "beam"])
 

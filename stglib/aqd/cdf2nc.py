@@ -78,36 +78,11 @@ def cdf_to_nc(cdf_filename, atmpres=False):
     # Drop unused variables
     VEL = ds_drop(VEL)
 
-    VEL = qaqc.drop_vars(VEL)
-
     # Add EPIC and CMG attributes
     VEL = aqdutils.ds_add_attrs(VEL)
 
-    # should function this
-    for var in VEL.data_vars:
-        VEL = qaqc.trim_min(VEL, var)
-        VEL = qaqc.trim_max(VEL, var)
-        VEL = qaqc.trim_min_diff(VEL, var)
-        VEL = qaqc.trim_min_diff_pct(VEL, var)
-        VEL = qaqc.trim_max_diff(VEL, var)
-        VEL = qaqc.trim_max_diff_pct(VEL, var)
-        VEL = qaqc.trim_med_diff(VEL, var)
-        VEL = qaqc.trim_med_diff_pct(VEL, var)
-        VEL = qaqc.trim_max_blip(VEL, var)
-        VEL = qaqc.trim_max_blip_pct(VEL, var)
-        VEL = qaqc.trim_bad_ens(VEL, var)
-        VEL = qaqc.trim_bad_ens_indiv(VEL, var)
-        VEL = qaqc.trim_maxabs_diff_2d(VEL, var)
-        VEL = aqdutils.trim_single_bins(VEL, var)
-        VEL = qaqc.trim_fliers(VEL, var)
-
-    # fill with AGC threshold
-    VEL = aqdutils.fill_agc(VEL)
-
-    # after check for masking vars by other vars
-    for var in VEL.data_vars:
-        VEL = qaqc.trim_mask(VEL, var)
-        VEL = qaqc.trim_mask_expr(VEL, var)
+    # Run all QAQC
+    VEL = qaqc.call_qaqc(VEL, fill_funcs=[aqdutils.fill_agc, aqdutils.fill_cor])
 
     # Create SSC variable
     utils.turbidity_to_ssc(VEL, "AnalogInput1")
