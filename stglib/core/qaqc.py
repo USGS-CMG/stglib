@@ -12,6 +12,8 @@ from . import filter, utils
 def call_qaqc(ds):
     """Run all QAQC functions. Only those called in the yaml file will be implemented.  If you add a new QAQC function, be sure to add it here too."""
 
+    raw_vars = snapshot_raw_vars(ds)
+
     for var in ds.data_vars:
 
         ds = utils.var_comment(ds, var)
@@ -55,7 +57,67 @@ def call_qaqc(ds):
         ds = trim_by_any(ds, var)  # re-run and trim by other variables as necessary
         ds = trim_fliers(ds, var)
 
+    ds = add_raw_vars(ds, raw_vars)
+
     ds = drop_vars(ds)
+
+    return ds
+
+
+def snapshot_raw_vars(ds):
+    """Snapshot variables we want to keep as raw (via keep_raw_vars)"""
+    raw_vars = {}
+
+    if "keep_raw_vars" not in ds.attrs:
+        return raw_vars
+
+    keepvars = ds.attrs["keep_raw_vars"]
+    if not isinstance(keepvars, list):
+        keepvars = [keepvars]
+
+    for var in keepvars:
+        if var not in ds:
+            warnings.warn(
+                f"keep_raw_vars requested raw copy of {var} but {var} is not in the Dataset; skipping"
+            )
+            continue
+
+        rawvar = f"{var}_raw"
+        if rawvar in ds:
+            warnings.warn(
+                f"keep_raw_vars requested raw copy of {var} but {rawvar} already exists in the Dataset; skipping"
+            )
+            continue
+
+        da = ds[var].copy(deep=True)
+
+        da.attrs = dict(ds[var].attrs)
+        for attr in ["note", "minimum", "maximum"]:
+            da.attrs.pop(attr, None)
+
+        if "long_name" in da.attrs:
+            da.attrs["long_name"] = f"{da.attrs['long_name']} (raw, no QAQC)"
+
+        cautiontxt = f"Raw data with no QAQC screening applied. Use with caution. See {var} for a version with QAQC applied."
+        if da.attrs.get("comment"):
+            da.attrs["comment"] = f"{cautiontxt} {da.attrs['comment']}"
+        else:
+            da.attrs["comment"] = cautiontxt
+
+        raw_vars[rawvar] = da
+
+    return raw_vars
+
+
+def add_raw_vars(ds, raw_vars):
+    """Add the preserved raw (un-QAQC'd) variables back into the Dataset."""
+    for rawvar, da in raw_vars.items():
+        ds[rawvar] = da
+        source = rawvar[: -len("_raw")]
+        ds = utils.insert_history(
+            ds,
+            f"Created raw copy of {source} as {rawvar} at user request via keep_raw_vars.",
+        )
 
     return ds
 
