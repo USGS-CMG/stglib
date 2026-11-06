@@ -12,6 +12,7 @@ dependencies:
   - netcdf4
   - numpy
   - pandas=2
+  - pip
   - pre-commit
   - pyarrow
   - pytest
